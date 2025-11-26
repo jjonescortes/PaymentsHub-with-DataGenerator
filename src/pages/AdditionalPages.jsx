@@ -70,7 +70,7 @@ export function ScaChallenges({ filters }) {
 
             <div className="chart-section">
                 <h3 className="chart-title">Challenge Rate by Payment Method</h3>
-                <BarChart data={challengeRateData} dataKey="value" xKey="name" layout="vertical" height={300} />
+                <GoogleBarChart data={challengeRateData} dataKey="value" xKey="name" layout="vertical" height={300} />
             </div>
         </div>
     );
@@ -99,7 +99,7 @@ export function PaymentRetries({ filters }) {
 
             <div className="chart-section">
                 <h3 className="chart-title">Time to Recovery</h3>
-                <BarChart
+                <GoogleBarChart
                     data={timeToRecoveryData}
                     dataKey="revenue"
                     xKey="day"
@@ -245,7 +245,7 @@ export function FraudProtection({ filters }) {
                 </div>
                 <div className="chart-column">
                     <h3 className="chart-title">Fraud by Gateway</h3>
-                    <BarChart
+                    <GoogleBarChart
                         data={filteredGateways}
                         dataKey="incidents"
                         xKey="name"
@@ -311,7 +311,7 @@ export function Chargebacks({ filters }) {
                 </div>
                 <div className="chart-column">
                     <h3 className="chart-title">Chargebacks by Gateway</h3>
-                    <BarChart
+                    <GoogleBarChart
                         data={filteredGateways}
                         dataKey="incidents"
                         xKey="name"
@@ -378,7 +378,7 @@ export function Refunds({ filters }) {
                 </div>
                 <div className="chart-column">
                     <h3 className="chart-title">Refunds by Gateway</h3>
-                    <BarChart
+                    <GoogleBarChart
                         data={filteredGateways}
                         dataKey="incidents"
                         xKey="name"

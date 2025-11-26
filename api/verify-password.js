@@ -1,5 +1,9 @@
 export default function handler(req, res) {
-    // Enable CORS if needed
+    // Add these lines temporarily for debugging
+    console.log('Received password:', req.body.password)
+    console.log('Expected password:', process.env.SECRET_PASSWORD)
+    console.log('Match?', req.body.password === process.env.SECRET_PASSWORD)
+
     res.setHeader('Access-Control-Allow-Origin', '*')
     res.setHeader('Access-Control-Allow-Methods', 'POST')
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type')
@@ -14,8 +18,6 @@ export default function handler(req, res) {
 
     const { password } = req.body
 
-    // Check against server-side environment variable
-    // This password is NEVER exposed to the client
     if (password === process.env.SECRET_PASSWORD) {
         return res.status(200).json({ success: true })
     }
