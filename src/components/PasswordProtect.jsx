@@ -4,6 +4,7 @@ export default function PasswordProtect({ children }) {
     const [isAuthenticated, setIsAuthenticated] = useState(false)
     const [password, setPassword] = useState('')
     const [error, setError] = useState('')
+    const [loading, setLoading] = useState(false)
 
     useEffect(() => {
         if (sessionStorage.getItem('authenticated') === 'true') {
@@ -11,15 +12,36 @@ export default function PasswordProtect({ children }) {
         }
     }, [])
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault()
+        setLoading(true)
+        setError('')
 
-        if (password === import.meta.env.VITE_PASSWORD) {
-            sessionStorage.setItem('authenticated', 'true')
-            setIsAuthenticated(true)
-            setError('')
-        } else {
-            setError('Wrong password')
+        try {
+            const response = await fetch('/api/verify-password', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ password })
+            })
+
+            console.log('Auth Response Status:', response.status);
+            const data = await response.json()
+            console.log('Auth Response Data:', data);
+
+            if (data.success) {
+                sessionStorage.setItem('authenticated', 'true')
+                setIsAuthenticated(true)
+                setPassword('')
+            } else {
+                setError('Wrong password')
+            }
+        } catch (err) {
+            setError('Error verifying password. Please try again.')
+            console.error('Auth error:', err)
+        } finally {
+            setLoading(false)
         }
     }
 
@@ -51,6 +73,7 @@ export default function PasswordProtect({ children }) {
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Password"
                     required
+                    disabled={loading}
                     style={{
                         width: '100%',
                         padding: '12px',
@@ -58,22 +81,27 @@ export default function PasswordProtect({ children }) {
                         fontSize: '16px',
                         border: '1px solid #ddd',
                         borderRadius: '4px',
-                        boxSizing: 'border-box'
+                        boxSizing: 'border-box',
+                        opacity: loading ? 0.6 : 1
                     }}
                 />
                 {error && <p style={{ color: 'red', marginBottom: '10px', fontSize: '14px' }}>{error}</p>}
-                <button type="submit" style={{
-                    width: '100%',
-                    padding: '12px',
-                    fontSize: '16px',
-                    backgroundColor: '#0070f3',
-                    color: 'white',
-                    border: 'none',
-                    borderRadius: '4px',
-                    cursor: 'pointer',
-                    fontWeight: '600'
-                }}>
-                    Submit
+                <button
+                    type="submit"
+                    disabled={loading}
+                    style={{
+                        width: '100%',
+                        padding: '12px',
+                        fontSize: '16px',
+                        backgroundColor: loading ? '#ccc' : '#0070f3',
+                        color: 'white',
+                        border: 'none',
+                        borderRadius: '4px',
+                        cursor: loading ? 'not-allowed' : 'pointer',
+                        fontWeight: '600'
+                    }}
+                >
+                    {loading ? 'Verifying...' : 'Submit'}
                 </button>
             </form>
         </div>
