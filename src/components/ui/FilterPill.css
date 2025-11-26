@@ -1,0 +1,79 @@
+.filter-pill {
+    position: relative;
+}
+
+.filter-pill-button {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.5rem 0.875rem;
+    background-color: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    white-space: nowrap;
+}
+
+.filter-pill-button:hover {
+    border-color: var(--color-primary);
+    box-shadow: var(--shadow-sm);
+}
+
+.filter-pill-label {
+    color: var(--color-text-light);
+    font-weight: 500;
+}
+
+.filter-pill-value {
+    color: var(--color-text-dark);
+    font-weight: 600;
+}
+
+.filter-pill-icon {
+    color: var(--color-text-light);
+    transition: transform var(--transition-fast);
+}
+
+.filter-pill-icon.open {
+    transform: rotate(180deg);
+}
+
+.filter-pill-dropdown {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: 0;
+    min-width: 200px;
+    background-color: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    padding: 0.5rem;
+    z-index: 1000;
+    animation: fadeIn var(--transition-fast);
+}
+
+.filter-pill-option {
+    display: block;
+    width: 100%;
+    padding: 0.625rem 0.875rem;
+    text-align: left;
+    background: none;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 0.875rem;
+    color: var(--color-text-dark);
+    cursor: pointer;
+    transition: background-color var(--transition-fast);
+}
+
+.filter-pill-option:hover {
+    background-color: var(--color-grid);
+}
+
+.filter-pill-option.active {
+    background-color: rgba(108, 67, 224, 0.1);
+    color: var(--color-primary);
+    font-weight: 600;
+}

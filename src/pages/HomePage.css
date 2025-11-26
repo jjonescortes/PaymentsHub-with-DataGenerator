@@ -1,0 +1,210 @@
+.home-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-3xl);
+    padding: var(--spacing-lg);
+    max-width: 1440px;
+    margin: 0 auto;
+}
+
+.dashboard-header {
+    margin-bottom: var(--spacing-lg);
+}
+
+.header-content {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-lg);
+    flex-wrap: wrap;
+}
+
+.active-filters {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.filter-label {
+    font-size: 0.875rem;
+    color: var(--color-text-light);
+    font-weight: 500;
+}
+
+/* Hero Section with Map and Auth Cards */
+.hero-section {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: var(--spacing-xl);
+    margin-bottom: var(--spacing-2xl);
+    align-items: stretch;
+}
+
+.hero-map {
+    min-height: 500px;
+}
+
+.hero-cards {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-lg);
+}
+
+.auth-card {
+    background: var(--color-card);
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-xl);
+    box-shadow: var(--shadow-md);
+    cursor: pointer;
+    transition: all var(--transition-normal);
+    border: 1px solid var(--color-border);
+}
+
+.auth-card:hover {
+    box-shadow: var(--shadow-xl);
+    transform: translateY(-2px);
+    border-color: var(--color-primary);
+}
+
+.auth-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--spacing-md);
+}
+
+.auth-card-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-text-light);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.auth-card-link {
+    background: transparent;
+    border: none;
+    color: var(--color-primary);
+    cursor: pointer;
+    padding: var(--spacing-xs);
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--transition-fast);
+    opacity: 0.7;
+}
+
+.auth-card-link:hover {
+    opacity: 1;
+    background: var(--color-primary-light);
+    transform: translateX(2px);
+}
+
+.auth-card:hover .auth-card-link {
+    opacity: 1;
+}
+
+.auth-card-value {
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--color-text-dark);
+    line-height: 1;
+    margin-bottom: var(--spacing-sm);
+}
+
+.auth-card-trend {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    font-size: 0.875rem;
+    font-weight: 600;
+    margin-bottom: var(--spacing-sm);
+}
+
+.auth-card-trend.positive {
+    color: var(--color-success);
+}
+
+.auth-card-trend.negative {
+    color: var(--color-danger);
+}
+
+.auth-card-submetric {
+    font-size: 0.875rem;
+    color: var(--color-text-light);
+}
+
+/* Section Styling */
+.home-section {
+    margin-bottom: var(--spacing-2xl);
+}
+
+.section-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--color-text-dark);
+    margin: 0 0 var(--spacing-lg) 0;
+}
+
+/* KPI Grid */
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--spacing-lg);
+}
+
+.kpi-grid-2 {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+/* Responsive Design */
+@media (max-width: 1200px) {
+    .hero-section {
+        grid-template-columns: 1fr 280px;
+    }
+
+    .auth-card-value {
+        font-size: 2.5rem;
+    }
+}
+
+@media (max-width: 1024px) {
+    .hero-section {
+        grid-template-columns: 1fr;
+    }
+
+    .hero-cards {
+        flex-direction: row;
+    }
+
+    .auth-card {
+        flex: 1;
+    }
+
+    .distribution-section {
+        grid-template-columns: 1fr;
+    }
+
+    .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .hero-cards {
+        flex-direction: column;
+    }
+
+    .auth-card-value {
+        font-size: 2rem;
+    }
+
+    .kpi-grid,
+    .kpi-grid-2 {
+        grid-template-columns: 1fr;
+    }
+
+    .distribution-section {
+        gap: var(--spacing-lg);
+    }
+}

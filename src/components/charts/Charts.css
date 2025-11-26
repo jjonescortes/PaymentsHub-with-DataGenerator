@@ -1,0 +1,18 @@
+.chart-container {
+    width: 100%;
+    background-color: var(--color-card);
+    border-radius: var(--radius-md);
+    padding: var(--spacing-lg);
+}
+
+.chart-container .recharts-wrapper {
+    font-family: var(--font-primary);
+}
+
+.chart-container .recharts-tooltip-wrapper {
+    z-index: 10;
+}
+
+.chart-container .recharts-legend-wrapper {
+    padding-top: var(--spacing-md);
+}

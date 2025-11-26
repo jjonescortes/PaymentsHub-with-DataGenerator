@@ -1,0 +1,12 @@
+.world-map-placeholder {
+    background-color: var(--color-card);
+    border-radius: var(--radius-md);
+    padding: var(--spacing-lg);
+    box-shadow: var(--shadow-sm);
+}
+
+.world-map-svg {
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-md);
+}
