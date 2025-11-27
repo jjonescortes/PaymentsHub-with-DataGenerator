@@ -7,6 +7,12 @@ export default function PasswordProtect({ children }) {
     const [loading, setLoading] = useState(false)
 
     useEffect(() => {
+        // Temporary dev bypass
+        if (import.meta.env.DEV) {
+            setIsAuthenticated(true)
+            return
+        }
+
         if (sessionStorage.getItem('authenticated') === 'true') {
             setIsAuthenticated(true)
         }

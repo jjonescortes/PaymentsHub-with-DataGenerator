@@ -41,7 +41,8 @@ export default function GoogleGeoChart({
 
         // Chart options
         const options = {
-            height: height,
+            height: typeof height === 'number' ? height : '100%',
+            width: '100%',
             backgroundColor: 'transparent',
             colorAxis: {
                 colors: ['#e3f2fd', '#2196f3', '#1565c0']
@@ -59,7 +60,8 @@ export default function GoogleGeoChart({
                 trigger: 'focus'
             },
             datalessRegionColor: getComputedStyle(document.documentElement).getPropertyValue('--color-grid').trim(),
-            defaultColor: '#f5f5f5'
+            defaultColor: '#f5f5f5',
+            keepAspectRatio: true
         };
 
         const chart = new window.google.visualization.GeoChart(chartRef.current);
@@ -81,8 +83,8 @@ export default function GoogleGeoChart({
     };
 
     return (
-        <div className="chart-container">
-            <div ref={chartRef} style={{ width: '100%', height: `${height}px` }} />
+        <div className="chart-container" style={{ height: typeof height === 'number' ? `${height}px` : height, flex: 1, minHeight: 0 }}>
+            <div ref={chartRef} style={{ width: '100%', height: '100%' }} />
         </div>
     );
 }

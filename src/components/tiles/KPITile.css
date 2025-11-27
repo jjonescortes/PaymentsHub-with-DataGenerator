@@ -1,9 +1,12 @@
 .kpi-tile {
-    padding: var(--spacing-lg);
+    padding: var(--spacing-xl);
     display: flex;
     flex-direction: column;
     gap: var(--spacing-md);
-    min-height: 220px;
+    min-height: fit-content;
+    width: 100%;
+    box-sizing: border-box;
+    height: 100%;
 }
 
 .kpi-tile-header {
@@ -27,7 +30,7 @@
 }
 
 .kpi-tile-value {
-    font-size: 2.5rem;
+    font-size: clamp(2rem, 5vw, 2.5rem);
     font-weight: 700;
     color: var(--color-text-dark);
     line-height: 1;
@@ -39,6 +42,7 @@
     align-items: center;
     gap: var(--spacing-sm);
     min-height: 24px;
+    flex-wrap: wrap;
 }
 
 .kpi-tile-trend {
@@ -83,8 +87,27 @@
     gap: 0.5rem;
 }
 
+/* Responsive adjustments */
+@media (max-width: 1024px) {
+    .kpi-tile {
+        padding: var(--spacing-lg);
+        min-height: 160px;
+    }
+}
+
 @media (max-width: 768px) {
+    .kpi-tile {
+        padding: var(--spacing-lg);
+        min-height: 140px;
+    }
+
     .kpi-tile-value {
         font-size: 2rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .kpi-tile {
+        padding: var(--spacing-md);
     }
 }

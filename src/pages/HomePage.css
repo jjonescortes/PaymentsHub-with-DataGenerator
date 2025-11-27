@@ -2,11 +2,12 @@
     display: flex;
     flex-direction: column;
     gap: var(--spacing-3xl);
-    padding: var(--spacing-lg);
+    padding: var(--spacing-xl);
     max-width: 1440px;
     margin: 0 auto;
 }
 
+/* Dashboard Header */
 .dashboard-header {
     margin-bottom: var(--spacing-lg);
 }
@@ -18,120 +19,24 @@
     flex-wrap: wrap;
 }
 
+.dashboard-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--color-text-dark);
+    margin: 0;
+}
+
 .active-filters {
     display: flex;
     align-items: center;
     gap: var(--spacing-sm);
+    flex-wrap: wrap;
 }
 
 .filter-label {
     font-size: 0.875rem;
     color: var(--color-text-light);
     font-weight: 500;
-}
-
-/* Hero Section with Map and Auth Cards */
-.hero-section {
-    display: grid;
-    grid-template-columns: 1fr 320px;
-    gap: var(--spacing-xl);
-    margin-bottom: var(--spacing-2xl);
-    align-items: stretch;
-}
-
-.hero-map {
-    min-height: 500px;
-}
-
-.hero-cards {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-lg);
-}
-
-.auth-card {
-    background: var(--color-card);
-    border-radius: var(--radius-lg);
-    padding: var(--spacing-xl);
-    box-shadow: var(--shadow-md);
-    cursor: pointer;
-    transition: all var(--transition-normal);
-    border: 1px solid var(--color-border);
-}
-
-.auth-card:hover {
-    box-shadow: var(--shadow-xl);
-    transform: translateY(-2px);
-    border-color: var(--color-primary);
-}
-
-.auth-card-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: var(--spacing-md);
-}
-
-.auth-card-label {
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--color-text-light);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-.auth-card-link {
-    background: transparent;
-    border: none;
-    color: var(--color-primary);
-    cursor: pointer;
-    padding: var(--spacing-xs);
-    border-radius: var(--radius-sm);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all var(--transition-fast);
-    opacity: 0.7;
-}
-
-.auth-card-link:hover {
-    opacity: 1;
-    background: var(--color-primary-light);
-    transform: translateX(2px);
-}
-
-.auth-card:hover .auth-card-link {
-    opacity: 1;
-}
-
-.auth-card-value {
-    font-size: 3rem;
-    font-weight: 700;
-    color: var(--color-text-dark);
-    line-height: 1;
-    margin-bottom: var(--spacing-sm);
-}
-
-.auth-card-trend {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-xs);
-    font-size: 0.875rem;
-    font-weight: 600;
-    margin-bottom: var(--spacing-sm);
-}
-
-.auth-card-trend.positive {
-    color: var(--color-success);
-}
-
-.auth-card-trend.negative {
-    color: var(--color-danger);
-}
-
-.auth-card-submetric {
-    font-size: 0.875rem;
-    color: var(--color-text-light);
 }
 
 /* Section Styling */
@@ -143,68 +48,225 @@
     font-size: 1.5rem;
     font-weight: 700;
     color: var(--color-text-dark);
-    margin: 0 0 var(--spacing-lg) 0;
+    margin: 0 0 var(--spacing-xs) 0;
 }
 
-/* KPI Grid */
+.section-subtitle {
+    font-size: 0.9375rem;
+    color: var(--color-text-light);
+    margin: 0 0 var(--spacing-xl) 0;
+    line-height: 1.6;
+}
+
+/* Sign-up Activity Grid - Fully Responsive */
+.signup-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+    gap: var(--spacing-xl);
+    align-items: stretch;
+}
+
+/* Map Card - Expands to fill available space */
+.map-card {
+    padding: 0;
+    overflow: hidden;
+    height: 100%;
+    grid-column: span 1;
+    display: flex;
+    flex-direction: column;
+}
+
+/* On larger screens, map takes more space */
+@media (min-width: 1024px) {
+    .signup-grid {
+        grid-template-columns: 2fr 1fr;
+    }
+}
+
+.map-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--color-text-dark);
+    margin: 0;
+    padding: var(--spacing-xl) var(--spacing-xl) var(--spacing-md) var(--spacing-xl);
+    flex-shrink: 0;
+}
+
+/* Country List Styles */
+.country-list-container {
+    border-top: 1px solid var(--color-border);
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    height: 200px;
+    flex-shrink: 0;
+    width: 100%;
+}
+
+.country-list-header {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-md) var(--spacing-xl) var(--spacing-sm) var(--spacing-xl);
+    border-bottom: 1px solid var(--color-border);
+    flex-shrink: 0;
+    background: var(--color-card);
+}
+
+.country-list-sort {
+    background: transparent;
+    border: none;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-text-light);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    transition: color var(--transition-fast);
+    text-align: left;
+}
+
+.country-list-sort:hover {
+    color: var(--color-primary);
+}
+
+.country-list-sort.active {
+    color: var(--color-primary);
+}
+
+.sort-icon-inactive {
+    opacity: 0.4;
+}
+
+.country-list-body {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    min-height: 0;
+    padding: 0 var(--spacing-xl) var(--spacing-md) var(--spacing-xl);
+}
+
+.country-list-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-sm);
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+    transition: background-color var(--transition-fast);
+}
+
+.country-list-row:hover {
+    background-color: var(--color-grid);
+}
+
+.country-list-name {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-text-dark);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.country-list-stat {
+    font-size: 0.875rem;
+    color: var(--color-text-medium);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Sign-up Metrics - Stacks responsively */
+.signup-metrics {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(3, 1fr);
+    gap: var(--spacing-lg);
+    height: 100%;
+    min-height: 580px;
+    align-items: stretch;
+}
+
+.signup-metrics>* {
+    min-height: 0;
+    height: 100%;
+}
+
+/* On medium+ screens, always stack vertically in this specific section */
+@media (min-width: 1024px) {
+    .signup-metrics {
+        grid-template-columns: 1fr;
+        grid-template-rows: repeat(3, 1fr);
+    }
+}
+
+/* KPI Grid - Fully Responsive with auto-fit */
 .kpi-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
     gap: var(--spacing-lg);
 }
 
-.kpi-grid-2 {
-    grid-template-columns: repeat(2, 1fr);
+/* Fine-tune column counts for specific grids on larger screens */
+.kpi-grid-3 {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
 }
 
-/* Responsive Design */
-@media (max-width: 1200px) {
-    .hero-section {
-        grid-template-columns: 1fr 280px;
+.kpi-grid-4 {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+}
+
+/* Optimal layout for larger screens */
+@media (min-width: 1200px) {
+    .kpi-grid-3 {
+        grid-template-columns: repeat(3, 1fr);
     }
 
-    .auth-card-value {
-        font-size: 2.5rem;
+    .kpi-grid-4 {
+        grid-template-columns: repeat(4, 1fr);
     }
 }
 
-@media (max-width: 1024px) {
-    .hero-section {
-        grid-template-columns: 1fr;
-    }
+/* Medium screens */
+@media (min-width: 768px) and (max-width: 1199px) {
 
-    .hero-cards {
-        flex-direction: row;
-    }
-
-    .auth-card {
-        flex: 1;
-    }
-
-    .distribution-section {
-        grid-template-columns: 1fr;
-    }
-
-    .kpi-grid {
+    .kpi-grid-3,
+    .kpi-grid-4 {
         grid-template-columns: repeat(2, 1fr);
     }
 }
 
-@media (max-width: 768px) {
-    .hero-cards {
-        flex-direction: column;
+/* Mobile - single column */
+@media (max-width: 767px) {
+    .home-page {
+        padding: var(--spacing-md);
+        gap: var(--spacing-2xl);
     }
 
-    .auth-card-value {
-        font-size: 2rem;
+    .dashboard-title {
+        font-size: 1.5rem;
+    }
+
+    .section-title {
+        font-size: 1.25rem;
     }
 
     .kpi-grid,
-    .kpi-grid-2 {
+    .kpi-grid-3,
+    .kpi-grid-4 {
         grid-template-columns: 1fr;
     }
 
-    .distribution-section {
-        gap: var(--spacing-lg);
+    .map-card {
+        min-height: 400px;
+    }
+
+    .signup-metrics {
+        min-height: auto;
+        grid-template-columns: 1fr;
     }
 }
