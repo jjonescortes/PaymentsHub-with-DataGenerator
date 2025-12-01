@@ -10,6 +10,7 @@ import GoogleBarChart from '../components/charts/GoogleBarChart';
 import GoogleLineChart from '../components/charts/GoogleLineChart';
 import GoogleAreaChart from '../components/charts/GoogleAreaChart';
 import GooglePieChart from '../components/charts/GooglePieChart';
+import GoogleGeoChart from '../components/charts/GoogleGeoChart';
 import {
     scaChallengeData,
     scaTrend,
@@ -20,10 +21,17 @@ import {
     chargebackTrendData,
     refundTrendData,
     paymentMethodsData,
-    gatewayData
+    gatewayData,
+    recoveredRevenueData,
+    recoveryStrategyData,
+    recoveredRevenueComparison,
+    recoveryBreakdownTotal,
+    recoveryBreakdownOverTime,
+    countriesData
 } from '../data/mockData';
 import { formatNumber } from '../utils/formatters';
 import { filterByTimeRange, filterByPaymentType, filterByGateway, adjustTrendData } from '../utils/filterData';
+import { COLORS, CHART_COLORS } from '../data/constants';
 import './DetailPage.css';
 
 export function ScaChallenges({ filters }) {
@@ -187,6 +195,103 @@ export function AccountUpdater({ filters }) {
                     stacked={true}
                     height={300}
                 />
+            </div>
+
+            <div className="chart-section">
+                <h3 className="chart-title">Updates by Country</h3>
+                <GoogleGeoChart countriesData={countriesData} height="400px" />
+            </div>
+        </div>
+    );
+}
+
+export function RecoveredRevenue({ filters }) {
+    const navigate = useNavigate();
+
+    const filteredComparison = useMemo(() => {
+        return recoveredRevenueComparison;
+    }, [filters?.timeRange]);
+
+    // Series for the stacked bar charts
+    const breakdownSeries = [
+        { dataKey: 'Account Updater', color: CHART_COLORS[0], name: 'Account Updater' },
+        { dataKey: 'Expired Card Management', color: CHART_COLORS[1], name: 'Expired Card Management' },
+        { dataKey: 'Intelligent Retries', color: CHART_COLORS[2], name: 'Intelligent Retries' },
+        { dataKey: 'Customer Updates', color: CHART_COLORS[3], name: 'Customer Updates (Dunning)' },
+        { dataKey: 'Backup Payment Method', color: CHART_COLORS[4], name: 'Backup Payment Method' },
+        { dataKey: 'External Recovery', color: CHART_COLORS[5], name: 'External Recovery' }
+    ];
+
+    // Series for the total horizontal bar
+    const totalBreakdownData = useMemo(() => {
+        const row = { name: 'Total' };
+        recoveryBreakdownTotal.forEach(item => {
+            row[item.category] = item.amount;
+        });
+        return [row];
+    }, []);
+
+    const totalBreakdownSeries = recoveryBreakdownTotal.map((item, index) => ({
+        dataKey: item.category,
+        color: CHART_COLORS[index % CHART_COLORS.length],
+        name: item.category
+    }));
+
+    return (
+        <div className="detail-page">
+            <button className="back-button" onClick={() => navigate('/')}>
+                <ArrowLeft size={20} />
+                <span>Back to Dashboard</span>
+            </button>
+
+            <PageHeader
+                title="Recovered Revenue"
+                description="Analyze revenue recovered through various strategies including Account Updater, Smart Retries, and Dunning. Maximizing recovered revenue is critical for reducing involuntary churn and maintaining healthy CLV."
+            />
+
+            <div className="stats-grid">
+                <StatCard label="Total Recovered" value={`$${(recoveredRevenueData.totalRecovered / 1000000).toFixed(2)}M`} trend={recoveredRevenueData.trend} subMetric="last 12 months" />
+                <StatCard label="Recovery Rate" value={`${recoveredRevenueData.recoveryRate}%`} trend={2.4} subMetric="of at-risk revenue" />
+                <StatCard label="Active Events" value={formatNumber(recoveredRevenueData.activeEvents)} trend={-1.2} subMetric="ongoing recovery efforts" />
+                <StatCard label="Month-to-Date" value={`$${formatNumber(recoveredRevenueData.monthToDate)}`} trend={recoveredRevenueData.mtdGrowth} subMetric="vs previous year" />
+            </div>
+
+            <div className="chart-section">
+                <h3 className="chart-title">Total Recovered Revenue ({filters?.timeRange || '12 months'})</h3>
+                <GoogleLineChart
+                    data={filteredComparison}
+                    lines={[
+                        { dataKey: 'currentYear', color: COLORS.primary, name: 'Amount Saved' },
+                        { dataKey: 'previousYear', color: COLORS.textLight, name: 'Previous Year' }
+                    ]}
+                    xKey="month"
+                    height={350}
+                />
+            </div>
+
+            <div className="distribution-section">
+                <div className="chart-column">
+                    <h3 className="chart-title">Amount Recovered (Total)</h3>
+                    <GoogleBarChart
+                        data={totalBreakdownData}
+                        series={totalBreakdownSeries}
+                        xKey="name"
+                        layout="horizontal"
+                        stacked={true}
+                        height={300}
+                    />
+                </div>
+                <div className="chart-column">
+                    <h3 className="chart-title">Recovered Invoice Amount (Over Time)</h3>
+                    <GoogleBarChart
+                        data={recoveryBreakdownOverTime}
+                        series={breakdownSeries}
+                        xKey="month"
+                        layout="vertical"
+                        stacked={true}
+                        height={300}
+                    />
+                </div>
             </div>
         </div>
     );

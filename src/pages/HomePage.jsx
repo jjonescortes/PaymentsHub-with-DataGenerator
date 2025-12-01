@@ -223,7 +223,7 @@ export default function HomePage({ filters }) {
                 <h2 className="section-title">Recurring Activity Performances</h2>
                 <p className="section-subtitle">Recurring payment performance, involuntary churn analysis, and automated recovery efficiency.</p>
 
-                <div className="kpi-grid kpi-grid-3">
+                <div className="kpi-grid kpi-grid-4">
                     <KPITile
                         icon="RefreshCw"
                         label="Renewal Auth Rate"
@@ -244,11 +244,20 @@ export default function HomePage({ filters }) {
 
                     <KPITile
                         icon={kpiData.cardUpdates.icon}
-                        label="Card Updates"
+                        label="Account Updater"
                         value={kpiData.cardUpdates.value}
                         trend={kpiData.cardUpdates.trend}
                         subMetric={kpiData.cardUpdates.subMetric}
                         link="/metrics/account-updater"
+                    />
+
+                    <KPITile
+                        icon={kpiData.recoveredRevenue.icon}
+                        label="Recovered Revenue"
+                        value={`$${(kpiData.recoveredRevenue.value / 1000000).toFixed(2)}M`}
+                        trend={kpiData.recoveredRevenue.trend}
+                        subMetric={kpiData.recoveredRevenue.subMetric}
+                        link="/metrics/recovered-revenue"
                     />
                 </div>
             </div>

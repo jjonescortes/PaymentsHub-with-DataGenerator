@@ -35,7 +35,7 @@ export default function GatewayFailover({ filters }) {
 
             <PageHeader
                 title="Gateway Failover & Performance"
-                description="Monitor payment gateway health, response times, and incident tracking. This dashboard provides real-time visibility into gateway performance metrics, helping identify degradation before it impacts customers. Track p95 latency, success rates, and incident resolution times to maintain optimal payment processing."
+                description="Monitor payment gateway health, response times, and incident tracking. This dashboard provides real-time visibility into gateway performance metrics, helping identify degradation before it impacts customers."
             />
 
             <div className="stats-grid">

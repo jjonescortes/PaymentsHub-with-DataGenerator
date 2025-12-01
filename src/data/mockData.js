@@ -446,6 +446,75 @@ export const refundTypeSplit = Array.from({ length: 30 }, (_, i) => ({
     partial: 623 + Math.floor((Math.random() - 0.5) * 80),
 }));
 
+// Recovered Revenue Data
+export const recoveredRevenueData = {
+    totalRecovered: 2300000,
+    recoveryRate: 68.5,
+    activeEvents: 15420,
+    monthToDate: 140568,
+    previousYearMonthToDate: 154725,
+    mtdGrowth: -9.1,
+};
+
+// Comparison data for line chart (Current vs Previous Year)
+export const recoveredRevenueComparison = Array.from({ length: 12 }, (_, i) => {
+    const months = ['Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep'];
+    const month = months[i];
+
+    // Base curve with growth
+    const baseValue = 50000 + (i * 10000);
+    const seasonality = [1.0, 1.1, 1.2, 0.9, 1.0, 1.1, 1.3, 1.4, 1.5, 1.8, 1.6, 2.2];
+
+    return {
+        month,
+        currentYear: Math.round(baseValue * seasonality[i] * 1.2), // 20% growth
+        previousYear: Math.round(baseValue * seasonality[i]),
+    };
+});
+
+// Categories for recovery
+const recoveryCategories = [
+    'Account Updater',
+    'Expired Card Management',
+    'Intelligent Retries',
+    'Customer Updates (Dunning)',
+    'Backup Payment Method',
+    'External Recovery'
+];
+
+// Total breakdown for horizontal bar
+export const recoveryBreakdownTotal = [
+    { category: 'Account Updater', amount: 550000, color: '#1a9496' },
+    { category: 'Expired Card Management', amount: 150000, color: '#561a68' },
+    { category: 'Intelligent Retries', amount: 1300000, color: '#5d78d6' },
+    { category: 'Customer Updates (Dunning)', amount: 300000, color: '#dbeafe' },
+];
+
+// Monthly breakdown for stacked bar chart
+export const recoveryBreakdownOverTime = Array.from({ length: 12 }, (_, i) => {
+    const months = ['Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'];
+    const month = months[i];
+    const growth = 1 + (i * 0.15); // Growth over time
+
+    return {
+        month,
+        'Account Updater': Math.round(30000 * growth),
+        'Expired Card Management': Math.round(10000 * growth),
+        'Intelligent Retries': Math.round(80000 * growth),
+        'Customer Updates': Math.round(15000 * growth),
+        'Backup Payment Method': Math.round(5000 * growth),
+        'External Recovery': Math.round(2000 * growth),
+    };
+});
+
+// Keep old strategy data for backward compatibility if needed, or remove if unused
+export const recoveryStrategyData = [
+    { strategy: 'Account Updater', amount: 550000, percentage: 24 },
+    { strategy: 'Expired Card Management', amount: 150000, percentage: 6.5 },
+    { strategy: 'Intelligent Retries', amount: 1300000, percentage: 56.5 },
+    { strategy: 'Customer Updates', amount: 300000, percentage: 13 },
+];
+
 // KPI data for home dashboard
 export const kpiData = {
     signupAuthRate: {
@@ -517,6 +586,12 @@ export const kpiData = {
         icon: 'DollarSign',
         inverse: true,
     },
+    recoveredRevenue: {
+        value: 1250000,
+        trend: 5.4,
+        subMetric: '$1.25M recovered',
+        icon: 'PiggyBank',
+    },
 };
 
 // Export all data
@@ -550,4 +625,9 @@ export default {
     winRateTrendData,
     refundTrendData,
     refundTypeSplit,
+    recoveredRevenueData,
+    recoveryStrategyData,
+    recoveredRevenueComparison,
+    recoveryBreakdownTotal,
+    recoveryBreakdownOverTime,
 };
