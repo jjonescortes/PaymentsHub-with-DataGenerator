@@ -2,21 +2,6 @@
     margin-bottom: var(--spacing-xl);
 }
 
-.page-header-title {
-    font-size: 2.25rem;
-    font-weight: 700;
-    color: var(--color-text-dark);
-    margin-bottom: var(--spacing-md);
-}
-
-.page-header-description {
-    font-size: 1rem;
-    line-height: 1.75;
-    color: var(--color-text-medium);
-    max-width: 900px;
-    margin-bottom: var(--spacing-lg);
-}
-
 .page-header-divider {
     height: 1px;
     background-color: var(--color-border);
