@@ -250,10 +250,9 @@ export function RecoveredRevenue({ filters }) {
             />
 
             <div className="stats-grid">
-                <StatCard label="Total Recovered" value={`$${(recoveredRevenueData.totalRecovered / 1000000).toFixed(2)}M`} trend={recoveredRevenueData.trend} subMetric="last 12 months" />
-                <StatCard label="Recovery Rate" value={`${recoveredRevenueData.recoveryRate}%`} trend={2.4} subMetric="of at-risk revenue" />
-                <StatCard label="Active Events" value={formatNumber(recoveredRevenueData.activeEvents)} trend={-1.2} subMetric="ongoing recovery efforts" />
-                <StatCard label="Month-to-Date" value={`$${formatNumber(recoveredRevenueData.monthToDate)}`} trend={recoveredRevenueData.mtdGrowth} subMetric="vs previous year" />
+                <StatCard label="Total Recovered Revenue" value="$8.2M" trend={4.5} subMetric="last 12 months" />
+                <StatCard label="Account Updater" value="$2.8M" trend={3.2} subMetric="total recovered" link="/metrics/recovery/account-updater" />
+                <StatCard label="Intelligent Retries" value="$4.1M" trend={2.7} subMetric="total recovered" link="/metrics/recovery/intelligent-retries" />
             </div>
 
             <div className="chart-section">
@@ -491,6 +490,187 @@ export function Refunds({ filters }) {
                         height={300}
                         layout="vertical"
                     />
+                </div>
+            </div>
+        </div>
+    );
+}
+
+// Tertiary dashboards for Recovery Reasons
+export function AccountUpdaterRecovery({ filters }) {
+    const navigate = useNavigate();
+
+    // Sample event data
+    const recoveryEvents = [
+        { id: 'AU-2024-001', customerName: 'John Smith', oldCard: '****4532', newCard: '****7891', amount: '$129.99', date: '2024-12-01', status: 'Recovered' },
+        { id: 'AU-2024-002', customerName: 'Sarah Johnson', oldCard: '****3421', newCard: '****5643', amount: '$249.00', date: '2024-12-01', status: 'Recovered' },
+        { id: 'AU-2024-003', customerName: 'Mike Williams', oldCard: '****7654', newCard: '****2109', amount: '$89.50', date: '2024-11-30', status: 'Recovered' },
+        { id: 'AU-2024-004', customerName: 'Emily Davis', oldCard: '****9876', newCard: '****4321', amount: '$179.99', date: '2024-11-30', status: 'Recovered' },
+        { id: 'AU-2024-005', customerName: 'David Brown', oldCard: '****1234', newCard: '****8765', amount: '$299.00', date: '2024-11-29', status: 'Recovered' },
+    ];
+
+    return (
+        <div className="detail-page">
+            <button className="back-button" onClick={() => navigate('/metrics/recovered-revenue')}>
+                <ArrowLeft size={20} />
+                <span>Back to Recovered Revenue</span>
+            </button>
+
+            <PageHeader
+                title="Account Updater Recovery"
+                description="Track revenue recovered through automated card updates. This includes cards that were automatically updated via the Account Updater service to prevent payment failures due to expired or replaced cards."
+            />
+
+            <div className="stats-grid">
+                <StatCard label="Total Recovered" value="$2.8M" trend={3.2} subMetric="last 12 months" />
+                <StatCard label="Recovery Rate" value="87.3%" trend={1.8} subMetric="success rate" />
+            </div>
+
+            <div className="chart-section">
+                <h3 className="chart-title">Account Updater Recovery Trend</h3>
+                <GoogleLineChart
+                    data={[
+                        { month: 'Jan', amount: 210000 },
+                        { month: 'Feb', amount: 225000 },
+                        { month: 'Mar', amount: 240000 },
+                        { month: 'Apr', amount: 235000 },
+                        { month: 'May', amount: 245000 },
+                        { month: 'Jun', amount: 255000 },
+                        { month: 'Jul', amount: 250000 },
+                        { month: 'Aug', amount: 260000 },
+                        { month: 'Sep', amount: 270000 },
+                        { month: 'Oct', amount: 265000 },
+                        { month: 'Nov', amount: 275000 },
+                        { month: 'Dec', amount: 280000 }
+                    ]}
+                    lines={[
+                        { dataKey: 'amount', color: COLORS.primary, name: 'Recovered Amount' }
+                    ]}
+                    xKey="month"
+                    height={300}
+                />
+            </div>
+
+            <div className="table-section">
+                <h3 className="table-title">Recent Recovery Events</h3>
+                <div className="table-container">
+                    <table className="data-table">
+                        <thead>
+                            <tr>
+                                <th>Event ID</th>
+                                <th>Customer</th>
+                                <th>Old Card</th>
+                                <th>New Card</th>
+                                <th>Amount</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {recoveryEvents.map((event) => (
+                                <tr key={event.id}>
+                                    <td className="font-medium">{event.id}</td>
+                                    <td>{event.customerName}</td>
+                                    <td>{event.oldCard}</td>
+                                    <td>{event.newCard}</td>
+                                    <td>{event.amount}</td>
+                                    <td>{event.date}</td>
+                                    <td>
+                                        <Badge variant="success" size="sm">{event.status}</Badge>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+export function IntelligentRetriesRecovery({ filters }) {
+    const navigate = useNavigate();
+
+    // Sample event data
+    const recoveryEvents = [
+        { id: 'IR-2024-001', customerName: 'Alice Cooper', amount: '$199.99', attempts: 3, lastAttempt: '2024-12-02', status: 'Recovered' },
+        { id: 'IR-2024-002', customerName: 'Bob Martinez', amount: '$149.50', attempts: 2, lastAttempt: '2024-12-02', status: 'Recovered' },
+        { id: 'IR-2024-003', customerName: 'Carol White', amount: '$299.00', attempts: 4, lastAttempt: '2024-12-01', status: 'Recovered' },
+        { id: 'IR-2024-004', customerName: 'Dan Thompson', amount: '$79.99', attempts: 2, lastAttempt: '2024-12-01', status: 'Recovered' },
+        { id: 'IR-2024-005', customerName: 'Eve Anderson', amount: '$189.99', attempts: 3, lastAttempt: '2024-11-30', status: 'Recovered' },
+    ];
+
+    return (
+        <div className="detail-page">
+            <button className="back-button" onClick={() => navigate('/metrics/recovered-revenue')}>
+                <ArrowLeft size={20} />
+                <span>Back to Recovered Revenue</span>
+            </button>
+
+            <PageHeader
+                title="Intelligent Retries Recovery"
+                description="Monitor revenue recovered through smart retry logic. This tracks payments that initially failed but were successfully recovered through optimized retry strategies based on decline codes and timing."
+            />
+
+            <div className="stats-grid">
+                <StatCard label="Total Recovered" value="$4.1M" trend={2.7} subMetric="last 12 months" />
+                <StatCard label="Recovery Rate" value="72.5%" trend={2.3} subMetric="success rate" />
+            </div>
+
+            <div className="chart-section">
+                <h3 className="chart-title">Intelligent Retries Recovery Trend</h3>
+                <GoogleLineChart
+                    data={[
+                        { month: 'Jan', amount: 320000 },
+                        { month: 'Feb', amount: 335000 },
+                        { month: 'Mar', amount: 350000 },
+                        { month: 'Apr', amount: 340000 },
+                        { month: 'May', amount: 360000 },
+                        { month: 'Jun', amount: 370000 },
+                        { month: 'Jul', amount: 365000 },
+                        { month: 'Aug', amount: 380000 },
+                        { month: 'Sep', amount: 390000 },
+                        { month: 'Oct', amount: 385000 },
+                        { month: 'Nov', amount: 400000 },
+                        { month: 'Dec', amount: 410000 }
+                    ]}
+                    lines={[
+                        { dataKey: 'amount', color: COLORS.primary, name: 'Recovered Amount' }
+                    ]}
+                    xKey="month"
+                    height={300}
+                />
+            </div>
+
+            <div className="table-section">
+                <h3 className="table-title">Recent Recovery Events</h3>
+                <div className="table-container">
+                    <table className="data-table">
+                        <thead>
+                            <tr>
+                                <th>Event ID</th>
+                                <th>Customer</th>
+                                <th>Amount</th>
+                                <th>Retry Attempts</th>
+                                <th>Last Attempt</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {recoveryEvents.map((event) => (
+                                <tr key={event.id}>
+                                    <td className="font-medium">{event.id}</td>
+                                    <td>{event.customerName}</td>
+                                    <td>{event.amount}</td>
+                                    <td>{event.attempts}</td>
+                                    <td>{event.lastAttempt}</td>
+                                    <td>
+                                        <Badge variant="success" size="sm">{event.status}</Badge>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>

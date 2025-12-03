@@ -1,7 +1,7 @@
 /* Global Styles for Payments Hub */
 
-/* Import Roboto font */
-@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap');
+/* Import Roboto and Open Sans fonts */
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&family=Open+Sans:wght@400;600;700&display=swap');
 
 /* CSS Reset */
 *,

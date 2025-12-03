@@ -24,11 +24,11 @@ export default function FilterPill({ label, options, value, onChange }) {
 
     return (
         <div className="filter-pill" ref={dropdownRef}>
+            <label className="filter-pill-label">{label}</label>
             <button
                 className="filter-pill-button"
                 onClick={() => setIsOpen(!isOpen)}
             >
-                <span className="filter-pill-label">{label}:</span>
                 <span className="filter-pill-value">{value}</span>
                 <ChevronDown size={16} className={`filter-pill-icon ${isOpen ? 'open' : ''}`} />
             </button>

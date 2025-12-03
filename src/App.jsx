@@ -15,7 +15,9 @@ import {
   FraudProtection,
   Chargebacks,
   Refunds,
-  RecoveredRevenue
+  RecoveredRevenue,
+  AccountUpdaterRecovery,
+  IntelligentRetriesRecovery
 } from './pages/AdditionalPages';
 import './styles/global.css';
 
@@ -52,6 +54,8 @@ function App() {
             <Route path="/metrics/chargebacks" element={<Chargebacks filters={filters} />} />
             <Route path="/metrics/refunds" element={<Refunds filters={filters} />} />
             <Route path="/metrics/recovered-revenue" element={<RecoveredRevenue filters={filters} />} />
+            <Route path="/metrics/recovery/account-updater" element={<AccountUpdaterRecovery filters={filters} />} />
+            <Route path="/metrics/recovery/intelligent-retries" element={<IntelligentRetriesRecovery filters={filters} />} />
           </Routes>
         </MainLayout>
       </Router>

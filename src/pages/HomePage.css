@@ -62,7 +62,7 @@
 .signup-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
-    gap: var(--spacing-xl);
+    gap: 8px;
     align-items: stretch;
 }
 
@@ -185,7 +185,7 @@
     display: grid;
     grid-template-columns: 1fr;
     grid-template-rows: repeat(3, 1fr);
-    gap: var(--spacing-lg);
+    gap: 8px;
     height: 100%;
     min-height: 580px;
     align-items: stretch;
@@ -208,7 +208,7 @@
 .kpi-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-    gap: var(--spacing-lg);
+    gap: 8px;
 }
 
 /* Fine-tune column counts for specific grids on larger screens */

@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { ChevronRight, TrendingUp, TrendingDown } from 'lucide-react';
 import * as Icons from 'lucide-react';
 import Card from '../ui/Card';
-import Badge from '../ui/Badge';
 import { formatCurrency, formatPercentage, formatNumber, abbreviateNumber } from '../../utils/formatters';
 import './KPITile.css';
 
@@ -53,9 +52,8 @@ export default function KPITile({
     const trendColor = getTrendColor();
 
     return (
-        <Card className="kpi-tile" hover onClick={handleClick}>
+        <Card className="kpi-tile">
             <div className="kpi-tile-header">
-                {Icon && <Icon className="kpi-tile-icon" size={20} />}
                 <span className="kpi-tile-label">{label}</span>
             </div>
 
@@ -68,21 +66,13 @@ export default function KPITile({
                         <span>{trend > 0 ? '+' : ''}{trend.toFixed(1)}%</span>
                     </div>
                 )}
-
-                {status && (
-                    <Badge variant={status === 'Healthy' ? 'success' : 'warning'} size="sm">
-                        {status}
-                    </Badge>
-                )}
             </div>
 
             {subMetric && (
                 <div className="kpi-tile-submetric">{subMetric}</div>
             )}
 
-            <div className="kpi-tile-divider"></div>
-
-            <div className="kpi-tile-link">
+            <div className="kpi-tile-link" onClick={handleClick}>
                 <span>View Details</span>
                 <ChevronRight size={16} />
             </div>

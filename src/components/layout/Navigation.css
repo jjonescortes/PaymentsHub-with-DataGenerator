@@ -1,10 +1,5 @@
 .navigation {
-    position: sticky;
-    top: 0;
-    background-color: var(--color-card);
-    border-bottom: 1px solid var(--color-border);
-    box-shadow: var(--shadow-sm);
-    z-index: 100;
+    background-color: var(--color-background);
 }
 
 .navigation-container {

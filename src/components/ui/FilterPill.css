@@ -1,19 +1,31 @@
 .filter-pill {
     position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.filter-pill-label {
+    color: var(--color-text-dark);
+    font-weight: 500;
+    font-size: 0.875rem;
+    margin-bottom: 0;
 }
 
 .filter-pill-button {
     display: flex;
     align-items: center;
-    gap: 0.375rem;
-    padding: 0.5rem 0.875rem;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.625rem 0.875rem;
     background-color: var(--color-card);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-full);
+    border-radius: 6px;
     font-size: 0.875rem;
     cursor: pointer;
     transition: all var(--transition-fast);
     white-space: nowrap;
+    min-width: 200px;
 }
 
 .filter-pill-button:hover {
@@ -21,14 +33,10 @@
     box-shadow: var(--shadow-sm);
 }
 
-.filter-pill-label {
-    color: var(--color-text-light);
-    font-weight: 500;
-}
-
 .filter-pill-value {
     color: var(--color-text-dark);
-    font-weight: 600;
+    font-weight: 400;
+    flex: 1;
 }
 
 .filter-pill-icon {
