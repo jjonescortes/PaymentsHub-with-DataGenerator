@@ -5,11 +5,11 @@ export const COLORS = {
   primary: '#6C43E0',
   primaryHover: '#5a37bd',
   primaryLight: '#8b66e8',
-  
+
   // Secondary
   secondary: '#0059D5',
   secondaryHover: '#0047ab',
-  
+
   // Status Colors
   success: '#10b981',
   successLight: '#d1fae5',
@@ -19,7 +19,7 @@ export const COLORS = {
   warningLight: '#fef3c7',
   info: '#3b82f6',
   infoLight: '#dbeafe',
-  
+
   // Neutrals
   background: '#f8fafc',
   cardWhite: '#ffffff',
@@ -28,7 +28,7 @@ export const COLORS = {
   textLight: '#64748b',
   grid: '#f1f5f9',
   border: '#e2e8f0',
-  
+
   // Dark Mode
   darkBg: '#0f172a',
   darkCard: '#1e293b',

@@ -52,7 +52,9 @@ export function filterByCountry(countries, countryFilter) {
         return countries;
     }
 
-    return countries.filter(country => country.code === countryFilter);
+    return countries.filter(country =>
+        country.code === countryFilter || country.name === countryFilter
+    );
 }
 
 /**
@@ -92,6 +94,23 @@ export function filterByPaymentType(data, paymentType) {
 }
 
 /**
+ * Filter data by currency
+ * @param {Array} data - Array of data objects
+ * @param {string} currency - Currency code or 'All Currencies'
+ * @returns {Array} Filtered data
+ */
+export function filterByCurrency(data, currency) {
+    if (!data || !Array.isArray(data) || currency === 'All Currencies') {
+        return data;
+    }
+
+    return data.filter(item => {
+        if (item.currency) return item.currency === currency;
+        return true;
+    });
+}
+
+/**
  * Apply all filters to data
  * @param {Array} data - Array of data objects
  * @param {Object} filters - Filter object with timeRange, country, gateway, paymentType
@@ -116,6 +135,10 @@ export function applyAllFilters(data, filters) {
 
     if (filters.paymentType) {
         filtered = filterByPaymentType(filtered, filters.paymentType);
+    }
+
+    if (filters.currency) {
+        filtered = filterByCurrency(filtered, filters.currency);
     }
 
     return filtered;
@@ -169,6 +192,10 @@ export function adjustTrendData(data, filters) {
 
     if (filters?.paymentType && filters.paymentType !== 'All Types') {
         multiplier *= 0.3; // Simulate single payment type volume
+    }
+
+    if (filters?.currency && filters.currency !== 'All Currencies') {
+        multiplier *= 0.8; // Simulate single currency volume
     }
 
     if (multiplier === 1) return data;

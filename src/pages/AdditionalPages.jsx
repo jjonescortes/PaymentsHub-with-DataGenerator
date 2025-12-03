@@ -27,19 +27,21 @@ import {
     recoveredRevenueComparison,
     recoveryBreakdownTotal,
     recoveryBreakdownOverTime,
-    countriesData
+    recoveredActivityTransactions,
+    countriesData,
+    accountUpdaterMetrics
 } from '../data/mockData';
 import { formatNumber } from '../utils/formatters';
 import { filterByTimeRange, filterByPaymentType, filterByGateway, adjustTrendData } from '../utils/filterData';
 import { COLORS, CHART_COLORS } from '../data/constants';
 import './DetailPage.css';
 
-export function ScaChallenges({ filters }) {
+export function ScaChallenges() {
     const navigate = useNavigate();
 
     const filteredTrend = useMemo(() => {
-        return filterByTimeRange(scaTrend, filters?.timeRange);
-    }, [filters?.timeRange]);
+        return filterByTimeRange(scaTrend, '30 days');
+    }, []);
 
     const challengeRateData = scaChallengeData.map(d => ({
         name: d.method,
@@ -65,7 +67,7 @@ export function ScaChallenges({ filters }) {
             </div>
 
             <div className="chart-section">
-                <h3 className="chart-title">SCA Challenge Trend ({filters?.timeRange || '30 days'})</h3>
+                <h3 className="chart-title">SCA Challenge Trend (30 days)</h3>
                 <GoogleLineChart
                     data={filteredTrend}
                     lines={[
@@ -84,7 +86,7 @@ export function ScaChallenges({ filters }) {
     );
 }
 
-export function PaymentRetries({ filters }) {
+export function PaymentRetries() {
     const navigate = useNavigate();
 
     return (
@@ -119,12 +121,12 @@ export function PaymentRetries({ filters }) {
     );
 }
 
-export function Tokenization({ filters }) {
+export function Tokenization() {
     const navigate = useNavigate();
 
     const filteredTrend = useMemo(() => {
-        return filterByTimeRange(tokenizationMigrationTrend, filters?.timeRange);
-    }, [filters?.timeRange]);
+        return filterByTimeRange(tokenizationMigrationTrend, '6 months');
+    }, []);
 
     return (
         <div className="detail-page">
@@ -145,7 +147,7 @@ export function Tokenization({ filters }) {
             </div>
 
             <div className="chart-section">
-                <h3 className="chart-title">Tokenization Migration Trend ({filters?.timeRange || '6 months'})</h3>
+                <h3 className="chart-title">Tokenization Migration Trend (6 months)</h3>
                 <GoogleAreaChart
                     data={filteredTrend}
                     dataKeys={['networkTokens', 'gatewayTokens', 'nonTokenized']}
@@ -159,12 +161,10 @@ export function Tokenization({ filters }) {
     );
 }
 
-export function AccountUpdater({ filters }) {
+export function AccountUpdater({ customData }) {
     const navigate = useNavigate();
 
-    const filteredTrend = useMemo(() => {
-        return filterByTimeRange(cardStatusTrend, filters?.timeRange);
-    }, [filters?.timeRange]);
+    const metrics = customData?.accountUpdaterMetrics || accountUpdaterMetrics;
 
     return (
         <div className="detail-page">
@@ -175,42 +175,63 @@ export function AccountUpdater({ filters }) {
 
             <PageHeader
                 title="Account Updater"
-                description="Track current vs expired cards, card update success rates, and failure reasons. Proactive card updates reduce involuntary churn and improve recurring payment success rates by keeping payment methods current."
+                description="Track account updater requests, successful updates, and transaction outcomes. Proactive card updates reduce involuntary churn and improve recurring payment success rates by keeping payment methods current."
             />
 
             <div className="stats-grid">
-                <StatCard label="Current Cards" value={formatNumber(3456000)} trend={2.1} subMetric="valid payment methods" />
-                <StatCard label="Expired Cards" value={formatNumber(892000)} trend={-5.4} subMetric="requiring updates" />
-                <StatCard label="Update Success" value={formatNumber(7845)} trend={12.1} subMetric="cards updated" />
-                <StatCard label="Update Failed" value={formatNumber(1234)} trend={-3.2} subMetric="update failures" />
-            </div>
-
-            <div className="chart-section">
-                <h3 className="chart-title">Card Status Trend ({filters?.timeRange || '30 days'})</h3>
-                <GoogleAreaChart
-                    data={filteredTrend}
-                    dataKeys={['current', 'expired']}
-                    xKey="date"
-                    colors={['#10b981', '#ef4444']}
-                    stacked={true}
-                    height={300}
+                <StatCard
+                    label="Total Account Updater Requests"
+                    value={formatNumber(metrics.totalRequests)}
+                    trend={8.2}
+                    subMetric="processed this month"
+                />
+                <StatCard
+                    label="Successful Transactions After Update"
+                    value={formatNumber(metrics.successfulTransactionsAfterUpdate)}
+                    trend={12.5}
+                    subMetric="total successful"
                 />
             </div>
 
-            <div className="chart-section">
-                <h3 className="chart-title">Updates by Country</h3>
-                <GoogleGeoChart countriesData={countriesData} height="400px" />
+            <div className="distribution-section">
+                <div className="chart-column">
+                    <h3 className="chart-title">Account Updater Responses</h3>
+                    <GooglePieChart
+                        data={metrics.responsesBreakdown}
+                        dataKey="value"
+                        nameKey="name"
+                        height={300}
+                    />
+                </div>
+                <div className="chart-column">
+                    <h3 className="chart-title">Account Updater Status</h3>
+                    <GooglePieChart
+                        data={metrics.statusBreakdown}
+                        dataKey="value"
+                        nameKey="name"
+                        height={300}
+                    />
+                </div>
+                <div className="chart-column">
+                    <h3 className="chart-title">Transactions After Successful Updates</h3>
+                    <GooglePieChart
+                        data={metrics.transactionStatusAfterUpdate}
+                        dataKey="value"
+                        nameKey="name"
+                        height={300}
+                    />
+                </div>
             </div>
         </div>
     );
 }
 
-export function RecoveredRevenue({ filters }) {
+export function RecoveredRevenue({ customData }) {
     const navigate = useNavigate();
 
     const filteredComparison = useMemo(() => {
         return recoveredRevenueComparison;
-    }, [filters?.timeRange]);
+    }, []);
 
     // Series for the stacked bar charts
     const breakdownSeries = [
@@ -250,18 +271,35 @@ export function RecoveredRevenue({ filters }) {
             />
 
             <div className="stats-grid">
-                <StatCard label="Total Recovered Revenue" value="$8.2M" trend={4.5} subMetric="last 12 months" />
-                <StatCard label="Account Updater" value="$2.8M" trend={3.2} subMetric="total recovered" link="/metrics/recovery/account-updater" />
-                <StatCard label="Intelligent Retries" value="$4.1M" trend={2.7} subMetric="total recovered" link="/metrics/recovery/intelligent-retries" />
+                <StatCard label="Total Recovered" value={`$${(recoveredRevenueData.totalRecovered / 1000000).toFixed(2)}M`} trend={recoveredRevenueData.trend} subMetric="last 12 months" />
+                <StatCard label="Recovery Rate" value={`${recoveredRevenueData.recoveryRate}%`} trend={2.4} subMetric="of at-risk revenue" />
+                <StatCard
+                    label="Account Updater Revenue"
+                    value="$550K"
+                    trend={14.2}
+                    subMetric="click to view transactions"
+                    onClick={() => navigate('/metrics/recovered-activity?source=Account Updater')}
+                />
+                <StatCard
+                    label="Intelligent Retries Revenue"
+                    value="$1.3M"
+                    trend={18.5}
+                    subMetric="click to view transactions"
+                    onClick={() => navigate('/metrics/recovered-activity?source=Intelligent Retries')}
+                />
             </div>
 
             <div className="chart-section">
-                <h3 className="chart-title">Total Recovered Revenue ({filters?.timeRange || '12 months'})</h3>
+                <h3 className="chart-title">Recovered Revenue by Source (12 months)</h3>
                 <GoogleLineChart
-                    data={filteredComparison}
+                    data={recoveryBreakdownOverTime}
                     lines={[
-                        { dataKey: 'currentYear', color: COLORS.primary, name: 'Amount Saved' },
-                        { dataKey: 'previousYear', color: COLORS.textLight, name: 'Previous Year' }
+                        { dataKey: 'Account Updater', color: CHART_COLORS[0], name: 'Account Updater' },
+                        { dataKey: 'Expired Card Management', color: CHART_COLORS[1], name: 'Expired Card Management' },
+                        { dataKey: 'Intelligent Retries', color: CHART_COLORS[2], name: 'Intelligent Retries' },
+                        { dataKey: 'Customer Updates', color: CHART_COLORS[3], name: 'Customer Updates (Dunning)' },
+                        { dataKey: 'Backup Payment Method', color: CHART_COLORS[4], name: 'Backup Payment Method' },
+                        { dataKey: 'External Recovery', color: CHART_COLORS[5], name: 'External Recovery' }
                     ]}
                     xKey="month"
                     height={350}
@@ -296,21 +334,21 @@ export function RecoveredRevenue({ filters }) {
     );
 }
 
-export function FraudProtection({ filters }) {
+export function FraudProtection() {
     const navigate = useNavigate();
 
     const filteredTrend = useMemo(() => {
-        const adjusted = adjustTrendData(fraudTrendData, filters);
-        return filterByTimeRange(adjusted, filters?.timeRange);
-    }, [filters]);
+        const adjusted = adjustTrendData(fraudTrendData, {});
+        return filterByTimeRange(adjusted, '1 year');
+    }, []);
 
     const filteredPaymentMethods = useMemo(() => {
-        return filterByPaymentType(paymentMethodsData, filters?.paymentType);
-    }, [filters?.paymentType]);
+        return filterByPaymentType(paymentMethodsData, 'All Types');
+    }, []);
 
     const filteredGateways = useMemo(() => {
-        return filterByGateway(gatewayData, filters?.gateway);
-    }, [filters?.gateway]);
+        return filterByGateway(gatewayData, 'Any');
+    }, []);
 
     return (
         <div className="detail-page">
@@ -331,7 +369,7 @@ export function FraudProtection({ filters }) {
             </div>
 
             <div className="chart-section">
-                <h3 className="chart-title">Fraud Blocks Trend ({filters?.timeRange || '1 year'})</h3>
+                <h3 className="chart-title">Fraud Blocks Trend (1 year)</h3>
                 <GoogleLineChart
                     data={filteredTrend}
                     lines={[
@@ -363,21 +401,21 @@ export function FraudProtection({ filters }) {
     );
 }
 
-export function Chargebacks({ filters }) {
+export function Chargebacks() {
     const navigate = useNavigate();
 
     const filteredTrend = useMemo(() => {
-        const adjusted = adjustTrendData(chargebackTrendData, filters);
-        return filterByTimeRange(adjusted, filters?.timeRange);
-    }, [filters]);
+        const adjusted = adjustTrendData(chargebackTrendData, {});
+        return filterByTimeRange(adjusted, '6 months');
+    }, []);
 
     const filteredPaymentMethods = useMemo(() => {
-        return filterByPaymentType(paymentMethodsData, filters?.paymentType);
-    }, [filters?.paymentType]);
+        return filterByPaymentType(paymentMethodsData, 'All Types');
+    }, []);
 
     const filteredGateways = useMemo(() => {
-        return filterByGateway(gatewayData, filters?.gateway);
-    }, [filters?.gateway]);
+        return filterByGateway(gatewayData, 'Any');
+    }, []);
 
     return (
         <div className="detail-page">
@@ -398,7 +436,7 @@ export function Chargebacks({ filters }) {
             </div>
 
             <div className="chart-section">
-                <h3 className="chart-title">Chargeback Trend ({filters?.timeRange || '6 months'})</h3>
+                <h3 className="chart-title">Chargeback Trend (6 months)</h3>
                 <GoogleAreaChart
                     data={filteredTrend}
                     dataKey="count"
@@ -429,21 +467,21 @@ export function Chargebacks({ filters }) {
     );
 }
 
-export function Refunds({ filters }) {
+export function Refunds() {
     const navigate = useNavigate();
 
     const filteredTrend = useMemo(() => {
-        const adjusted = adjustTrendData(refundTrendData, filters);
-        return filterByTimeRange(adjusted, filters?.timeRange);
-    }, [filters]);
+        const adjusted = adjustTrendData(refundTrendData, {});
+        return filterByTimeRange(adjusted, '30 days');
+    }, []);
 
     const filteredPaymentMethods = useMemo(() => {
-        return filterByPaymentType(paymentMethodsData, filters?.paymentType);
-    }, [filters?.paymentType]);
+        return filterByPaymentType(paymentMethodsData, 'All Types');
+    }, []);
 
     const filteredGateways = useMemo(() => {
-        return filterByGateway(gatewayData, filters?.gateway);
-    }, [filters?.gateway]);
+        return filterByGateway(gatewayData, 'Any');
+    }, []);
 
     return (
         <div className="detail-page">
@@ -464,7 +502,7 @@ export function Refunds({ filters }) {
             </div>
 
             <div className="chart-section">
-                <h3 className="chart-title">Refund Trend ({filters?.timeRange || '30 days'})</h3>
+                <h3 className="chart-title">Refund Trend (30 days)</h3>
                 <GoogleLineChart
                     data={filteredTrend}
                     lines={[
@@ -496,18 +534,33 @@ export function Refunds({ filters }) {
     );
 }
 
-// Tertiary dashboards for Recovery Reasons
-export function AccountUpdaterRecovery({ filters }) {
+export function RecoveredActivity() {
     const navigate = useNavigate();
 
-    // Sample event data
-    const recoveryEvents = [
-        { id: 'AU-2024-001', customerName: 'John Smith', oldCard: '****4532', newCard: '****7891', amount: '$129.99', date: '2024-12-01', status: 'Recovered' },
-        { id: 'AU-2024-002', customerName: 'Sarah Johnson', oldCard: '****3421', newCard: '****5643', amount: '$249.00', date: '2024-12-01', status: 'Recovered' },
-        { id: 'AU-2024-003', customerName: 'Mike Williams', oldCard: '****7654', newCard: '****2109', amount: '$89.50', date: '2024-11-30', status: 'Recovered' },
-        { id: 'AU-2024-004', customerName: 'Emily Davis', oldCard: '****9876', newCard: '****4321', amount: '$179.99', date: '2024-11-30', status: 'Recovered' },
-        { id: 'AU-2024-005', customerName: 'David Brown', oldCard: '****1234', newCard: '****8765', amount: '$299.00', date: '2024-11-29', status: 'Recovered' },
-    ];
+    // Get source filter from URL query params
+    const searchParams = new URLSearchParams(window.location.search);
+    const sourceFilter = searchParams.get('source');
+
+    // Filter transactions by source
+    const filteredTransactions = useMemo(() => {
+        if (!sourceFilter) return recoveredActivityTransactions;
+        return recoveredActivityTransactions.filter(txn => txn.recoveryMethod === sourceFilter);
+    }, [sourceFilter]);
+
+    // Calculate summary stats
+    const summaryStats = useMemo(() => {
+        const successful = filteredTransactions.filter(t => t.status === 'Successful');
+        const totalAmount = successful.reduce((sum, t) => sum + t.amount, 0);
+        const avgAmount = successful.length > 0 ? totalAmount / successful.length : 0;
+
+        return {
+            totalTransactions: filteredTransactions.length,
+            successfulCount: successful.length,
+            totalRecovered: totalAmount,
+            avgRecovered: avgAmount,
+            successRate: filteredTransactions.length > 0 ? (successful.length / filteredTransactions.length * 100) : 0
+        };
+    }, [filteredTransactions]);
 
     return (
         <div className="detail-page">
@@ -517,156 +570,67 @@ export function AccountUpdaterRecovery({ filters }) {
             </button>
 
             <PageHeader
-                title="Account Updater Recovery"
-                description="Track revenue recovered through automated card updates. This includes cards that were automatically updated via the Account Updater service to prevent payment failures due to expired or replaced cards."
+                title={sourceFilter ? `${sourceFilter} - Recovery Activity` : 'All Recovery Activity'}
+                description="Detailed view of all recovered revenue transactions including status, amounts, and recovery methods used to successfully recapture at-risk revenue."
             />
 
             <div className="stats-grid">
-                <StatCard label="Total Recovered" value="$2.8M" trend={3.2} subMetric="last 12 months" />
-                <StatCard label="Recovery Rate" value="87.3%" trend={1.8} subMetric="success rate" />
-            </div>
-
-            <div className="chart-section">
-                <h3 className="chart-title">Account Updater Recovery Trend</h3>
-                <GoogleLineChart
-                    data={[
-                        { month: 'Jan', amount: 210000 },
-                        { month: 'Feb', amount: 225000 },
-                        { month: 'Mar', amount: 240000 },
-                        { month: 'Apr', amount: 235000 },
-                        { month: 'May', amount: 245000 },
-                        { month: 'Jun', amount: 255000 },
-                        { month: 'Jul', amount: 250000 },
-                        { month: 'Aug', amount: 260000 },
-                        { month: 'Sep', amount: 270000 },
-                        { month: 'Oct', amount: 265000 },
-                        { month: 'Nov', amount: 275000 },
-                        { month: 'Dec', amount: 280000 }
-                    ]}
-                    lines={[
-                        { dataKey: 'amount', color: COLORS.primary, name: 'Recovered Amount' }
-                    ]}
-                    xKey="month"
-                    height={300}
+                <StatCard
+                    label="Total Transactions"
+                    value={formatNumber(summaryStats.totalTransactions)}
+                    subMetric="recovery attempts"
+                />
+                <StatCard
+                    label="Successful Recoveries"
+                    value={formatNumber(summaryStats.successfulCount)}
+                    trend={summaryStats.successRate}
+                    subMetric={`${summaryStats.successRate.toFixed(1)}% success rate`}
+                />
+                <StatCard
+                    label="Total Recovered"
+                    value={`$${formatNumber(summaryStats.totalRecovered)}`}
+                    trend={8.3}
+                    subMetric="revenue recovered"
+                />
+                <StatCard
+                    label="Avg Recovery"
+                    value={`$${formatNumber(Math.round(summaryStats.avgRecovered))}`}
+                    subMetric="per successful transaction"
                 />
             </div>
 
             <div className="table-section">
-                <h3 className="table-title">Recent Recovery Events</h3>
+                <h3 className="table-title">Recovery Transactions</h3>
                 <div className="table-container">
                     <table className="data-table">
                         <thead>
                             <tr>
-                                <th>Event ID</th>
-                                <th>Customer</th>
-                                <th>Old Card</th>
-                                <th>New Card</th>
-                                <th>Amount</th>
+                                <th>Transaction ID</th>
                                 <th>Date</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {recoveryEvents.map((event) => (
-                                <tr key={event.id}>
-                                    <td className="font-medium">{event.id}</td>
-                                    <td>{event.customerName}</td>
-                                    <td>{event.oldCard}</td>
-                                    <td>{event.newCard}</td>
-                                    <td>{event.amount}</td>
-                                    <td>{event.date}</td>
-                                    <td>
-                                        <Badge variant="success" size="sm">{event.status}</Badge>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    );
-}
-
-export function IntelligentRetriesRecovery({ filters }) {
-    const navigate = useNavigate();
-
-    // Sample event data
-    const recoveryEvents = [
-        { id: 'IR-2024-001', customerName: 'Alice Cooper', amount: '$199.99', attempts: 3, lastAttempt: '2024-12-02', status: 'Recovered' },
-        { id: 'IR-2024-002', customerName: 'Bob Martinez', amount: '$149.50', attempts: 2, lastAttempt: '2024-12-02', status: 'Recovered' },
-        { id: 'IR-2024-003', customerName: 'Carol White', amount: '$299.00', attempts: 4, lastAttempt: '2024-12-01', status: 'Recovered' },
-        { id: 'IR-2024-004', customerName: 'Dan Thompson', amount: '$79.99', attempts: 2, lastAttempt: '2024-12-01', status: 'Recovered' },
-        { id: 'IR-2024-005', customerName: 'Eve Anderson', amount: '$189.99', attempts: 3, lastAttempt: '2024-11-30', status: 'Recovered' },
-    ];
-
-    return (
-        <div className="detail-page">
-            <button className="back-button" onClick={() => navigate('/metrics/recovered-revenue')}>
-                <ArrowLeft size={20} />
-                <span>Back to Recovered Revenue</span>
-            </button>
-
-            <PageHeader
-                title="Intelligent Retries Recovery"
-                description="Monitor revenue recovered through smart retry logic. This tracks payments that initially failed but were successfully recovered through optimized retry strategies based on decline codes and timing."
-            />
-
-            <div className="stats-grid">
-                <StatCard label="Total Recovered" value="$4.1M" trend={2.7} subMetric="last 12 months" />
-                <StatCard label="Recovery Rate" value="72.5%" trend={2.3} subMetric="success rate" />
-            </div>
-
-            <div className="chart-section">
-                <h3 className="chart-title">Intelligent Retries Recovery Trend</h3>
-                <GoogleLineChart
-                    data={[
-                        { month: 'Jan', amount: 320000 },
-                        { month: 'Feb', amount: 335000 },
-                        { month: 'Mar', amount: 350000 },
-                        { month: 'Apr', amount: 340000 },
-                        { month: 'May', amount: 360000 },
-                        { month: 'Jun', amount: 370000 },
-                        { month: 'Jul', amount: 365000 },
-                        { month: 'Aug', amount: 380000 },
-                        { month: 'Sep', amount: 390000 },
-                        { month: 'Oct', amount: 385000 },
-                        { month: 'Nov', amount: 400000 },
-                        { month: 'Dec', amount: 410000 }
-                    ]}
-                    lines={[
-                        { dataKey: 'amount', color: COLORS.primary, name: 'Recovered Amount' }
-                    ]}
-                    xKey="month"
-                    height={300}
-                />
-            </div>
-
-            <div className="table-section">
-                <h3 className="table-title">Recent Recovery Events</h3>
-                <div className="table-container">
-                    <table className="data-table">
-                        <thead>
-                            <tr>
-                                <th>Event ID</th>
-                                <th>Customer</th>
+                                <th>Customer ID</th>
+                                <th>Recovery Method</th>
                                 <th>Amount</th>
-                                <th>Retry Attempts</th>
-                                <th>Last Attempt</th>
                                 <th>Status</th>
+                                <th>Original Issue</th>
+                                <th>Attempts</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {recoveryEvents.map((event) => (
-                                <tr key={event.id}>
-                                    <td className="font-medium">{event.id}</td>
-                                    <td>{event.customerName}</td>
-                                    <td>{event.amount}</td>
-                                    <td>{event.attempts}</td>
-                                    <td>{event.lastAttempt}</td>
+                            {filteredTransactions.map(txn => (
+                                <tr key={txn.id}>
+                                    <td className="font-medium">{txn.id}</td>
+                                    <td>{new Date(txn.date).toLocaleDateString()}</td>
+                                    <td>{txn.customerId}</td>
+                                    <td>{txn.recoveryMethod}</td>
+                                    <td>${formatNumber(txn.amount)}</td>
                                     <td>
-                                        <Badge variant="success" size="sm">{event.status}</Badge>
+                                        <Badge
+                                            text={txn.status}
+                                            type={txn.status === 'Successful' ? 'success' : txn.status === 'Pending' ? 'warning' : 'danger'}
+                                        />
                                     </td>
+                                    <td>{txn.originalFailureReason}</td>
+                                    <td>{txn.attemptsCount}</td>
                                 </tr>
                             ))}
                         </tbody>

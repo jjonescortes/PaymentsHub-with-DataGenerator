@@ -284,6 +284,25 @@ export const cardUpdaterData = {
     ],
 };
 
+// Enhanced Account Updater Data
+export const accountUpdaterMetrics = {
+    totalRequests: 15420,
+    successfulTransactionsAfterUpdate: 12850,
+    responsesBreakdown: [
+        { name: 'Number Updated', value: 8540 },
+        { name: 'Expiration Updated', value: 4310 }
+    ],
+    statusBreakdown: [
+        { name: 'Successful', value: 12850, color: '#10b981' },
+        { name: 'Failed', value: 1234, color: '#ef4444' },
+        { name: 'Pending', value: 1336, color: '#f59e0b' }
+    ],
+    transactionStatusAfterUpdate: [
+        { name: 'Successful Transactions', value: 11500, color: '#10b981' },
+        { name: 'Failed Transactions', value: 1350, color: '#ef4444' }
+    ]
+};
+
 // Fraud rules data
 export const fraudRulesData = [
     {
@@ -515,6 +534,54 @@ export const recoveryStrategyData = [
     { strategy: 'Customer Updates', amount: 300000, percentage: 13 },
 ];
 
+// Recovered Activity Transactions - detailed transaction data
+export const recoveredActivityTransactions = Array.from({ length: 50 }, (_, i) => {
+    const recoveryMethods = ['Account Updater', 'Intelligent Retries', 'Expired Card Management', 'Customer Updates (Dunning)', 'Backup Payment Method', 'External Recovery'];
+    const statuses = ['Successful', 'Pending', 'Failed'];
+    const customers = ['CUST-10001', 'CUST-10002', 'CUST-10003', 'CUST-10004', 'CUST-10005', 'CUST-10006'];
+
+    const method = recoveryMethods[i % recoveryMethods.length];
+    const baseAmount = method === 'Intelligent Retries' ? 8000 : method === 'Account Updater' ? 3500 : 2000;
+    const date = new Date();
+    date.setDate(date.getDate() - Math.floor(Math.random() * 90));
+
+    return {
+        id: `TXN-${10000 + i}`,
+        customerId: customers[i % customers.length],
+        recoveryMethod: method,
+        amount: baseAmount + Math.floor(Math.random() * 5000),
+        status: statuses[Math.floor(Math.random() * statuses.length)],
+        date: date.toISOString().split('T')[0],
+        originalFailureReason: i % 3 === 0 ? 'Card Expired' : i % 3 === 1 ? 'Insufficient Funds' : 'Card Lost/Stolen',
+        attemptsCount: Math.floor(Math.random() * 3) + 1
+    };
+
+});
+
+// Country Transactions - detailed transaction data for Billing Countries page
+export const countryTransactions = Array.from({ length: 100 }, (_, i) => {
+    const countries = ['US', 'GB', 'DE', 'FR', 'CA', 'AU', 'JP', 'IT', 'ES', 'NL'];
+    const statuses = ['Authorized', 'Declined', 'Pending'];
+    const methods = ['Credit Card', 'PayPal', 'Apple Pay', 'Google Pay', 'Direct Debit'];
+    const gateways = ['Stripe', 'Adyen', 'Braintree', 'PayPal', 'Checkout.com'];
+
+    const countryCode = countries[i % countries.length];
+    const date = new Date();
+    date.setDate(date.getDate() - Math.floor(Math.random() * 30));
+
+    return {
+        id: `TXN-${20000 + i}`,
+        countryCode: countryCode,
+        amount: Math.floor(Math.random() * 500) + 20,
+        currency: ['US', 'CA', 'AU'].includes(countryCode) ? 'USD' : countryCode === 'GB' ? 'GBP' : countryCode === 'JP' ? 'JPY' : 'EUR',
+        status: statuses[Math.floor(Math.random() * statuses.length)],
+        date: date.toISOString().split('T')[0],
+        method: methods[Math.floor(Math.random() * methods.length)],
+        gateway: gateways[Math.floor(Math.random() * gateways.length)],
+        customerEmail: `user${i}@example.com`
+    };
+});
+
 // KPI data for home dashboard
 export const kpiData = {
     signupAuthRate: {
@@ -606,6 +673,7 @@ export default {
     retryData,
     tokenizationData,
     cardUpdaterData,
+    accountUpdaterMetrics,
     fraudRulesData,
     chargebackData,
     refundData,
@@ -627,7 +695,9 @@ export default {
     refundTypeSplit,
     recoveredRevenueData,
     recoveryStrategyData,
+    recoveredActivityTransactions,
     recoveredRevenueComparison,
     recoveryBreakdownTotal,
     recoveryBreakdownOverTime,
+    countryTransactions,
 };

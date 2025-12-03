@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import PageHeader from '../components/ui/PageHeader';
@@ -8,12 +8,43 @@ import GoogleAreaChart from '../components/charts/GoogleAreaChart';
 import GooglePieChart from '../components/charts/GooglePieChart';
 import GoogleBarChart from '../components/charts/GoogleBarChart';
 import { signupDeclineReasons, paymentMethodsData, authRateTrend, gatewayData } from '../data/mockData';
+import FilterBar from '../components/ui/FilterBar';
 import { formatCurrency, formatPercentage, formatNumber } from '../utils/formatters';
 import { filterByTimeRange, filterByPaymentType, filterByGateway, adjustTrendData } from '../utils/filterData';
 import './DetailPage.css';
 
-export default function SignupPayments({ filters }) {
+export default function SignupPayments() {
     const navigate = useNavigate();
+
+    // Local filter state
+    const [filters, setFilters] = useState({
+        timeRange: '30 days',
+        paymentType: 'All Types',
+        gateway: 'Any',
+    });
+
+    const handleFilterChange = (name, value) => {
+        setFilters(prev => ({ ...prev, [name]: value }));
+    };
+
+    // Filter configuration for this page
+    const filterConfig = [
+        {
+            name: 'timeRange',
+            label: 'Time Range',
+            options: ['7 days', '30 days', '90 days', '1 year']
+        },
+        {
+            name: 'paymentType',
+            label: 'Payment Type',
+            options: ['All Types', 'Credit Card', 'Debit Card', 'PayPal', 'Apple Pay', 'Google Pay']
+        },
+        {
+            name: 'gateway',
+            label: 'Gateway',
+            options: ['Any', 'Stripe', 'Adyen', 'Braintree', 'PayPal']
+        }
+    ];
 
     // Apply filters to data
     const filteredTrend = useMemo(() => {
@@ -47,6 +78,12 @@ export default function SignupPayments({ filters }) {
             <PageHeader
                 title="Sign-up Payments"
                 description="Overall authorization rates for new customer sign-ups. This metric tracks the success rate of initial payment attempts during the signup process, helping identify friction points in the customer acquisition funnel. A higher authorization rate indicates smoother onboarding and better payment method validation."
+            />
+
+            <FilterBar
+                filters={filters}
+                onFilterChange={handleFilterChange}
+                config={filterConfig}
             />
 
             <div className="stats-grid">

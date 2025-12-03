@@ -16,46 +16,44 @@ import {
   Chargebacks,
   Refunds,
   RecoveredRevenue,
-  AccountUpdaterRecovery,
-  IntelligentRetriesRecovery
+  RecoveredActivity
 } from './pages/AdditionalPages';
+import DemoHub, {
+  DemoBillingCountries,
+  DemoGatewayFailover,
+  DemoAccountUpdater
+} from './pages/DemoHub';
+import ScrollToTop from './components/ScrollToTop';
 import './styles/global.css';
 
 function App() {
-  const [filters, setFilters] = useState({
-    timeRange: '30 days',
-    country: 'All Countries',
-    gateway: 'Any',
-    paymentType: 'All Types',
-  });
-
-  const handleFilterChange = (filterName, value) => {
-    setFilters(prev => ({
-      ...prev,
-      [filterName]: value,
-    }));
-  };
 
   return (
     <PasswordProtect>
       <Router>
-        <MainLayout filters={filters} onFilterChange={handleFilterChange}>
+        <ScrollToTop />
+        <MainLayout>
           <Routes>
-            <Route path="/" element={<HomePage filters={filters} />} />
-            <Route path="/metrics/billing-countries" element={<BillingCountries filters={filters} />} />
-            <Route path="/metrics/signup-payments" element={<SignupPayments filters={filters} />} />
-            <Route path="/metrics/recurring-payments" element={<RecurringPayments filters={filters} />} />
-            <Route path="/metrics/gateway-failover" element={<GatewayFailover filters={filters} />} />
-            <Route path="/metrics/sca-challenges" element={<ScaChallenges filters={filters} />} />
-            <Route path="/metrics/payment-retries" element={<PaymentRetries filters={filters} />} />
-            <Route path="/metrics/tokenization" element={<Tokenization filters={filters} />} />
-            <Route path="/metrics/account-updater" element={<AccountUpdater filters={filters} />} />
-            <Route path="/metrics/fraud-protection" element={<FraudProtection filters={filters} />} />
-            <Route path="/metrics/chargebacks" element={<Chargebacks filters={filters} />} />
-            <Route path="/metrics/refunds" element={<Refunds filters={filters} />} />
-            <Route path="/metrics/recovered-revenue" element={<RecoveredRevenue filters={filters} />} />
-            <Route path="/metrics/recovery/account-updater" element={<AccountUpdaterRecovery filters={filters} />} />
-            <Route path="/metrics/recovery/intelligent-retries" element={<IntelligentRetriesRecovery filters={filters} />} />
+            <Route path="/" element={<HomePage />} />
+            <Route path="/metrics/billing-countries" element={<BillingCountries />} />
+            <Route path="/metrics/signup-payments" element={<SignupPayments />} />
+            <Route path="/metrics/recurring-payments" element={<RecurringPayments />} />
+            <Route path="/metrics/gateway-failover" element={<GatewayFailover />} />
+            <Route path="/metrics/sca-challenges" element={<ScaChallenges />} />
+            <Route path="/metrics/payment-retries" element={<PaymentRetries />} />
+            <Route path="/metrics/tokenization" element={<Tokenization />} />
+            <Route path="/metrics/account-updater" element={<AccountUpdater />} />
+            <Route path="/metrics/fraud-protection" element={<FraudProtection />} />
+            <Route path="/metrics/chargebacks" element={<Chargebacks />} />
+            <Route path="/metrics/refunds" element={<Refunds />} />
+            <Route path="/metrics/recovered-revenue" element={<RecoveredRevenue />} />
+            <Route path="/metrics/recovered-activity" element={<RecoveredActivity />} />
+
+            {/* Demo Routes */}
+            <Route path="/demo" element={<DemoHub />} />
+            <Route path="/demo/billing-countries" element={<DemoBillingCountries />} />
+            <Route path="/demo/gateway-failover" element={<DemoGatewayFailover />} />
+            <Route path="/demo/account-updater" element={<DemoAccountUpdater />} />
           </Routes>
         </MainLayout>
       </Router>
