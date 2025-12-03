@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import PageHeader from '../components/ui/PageHeader';
@@ -8,31 +8,12 @@ import GoogleAreaChart from '../components/charts/GoogleAreaChart';
 import GooglePieChart from '../components/charts/GooglePieChart';
 import GoogleBarChart from '../components/charts/GoogleBarChart';
 import { recurringDeclineReasons, renewalTrend, paymentMethodsData, gatewayData } from '../data/mockData';
-import FilterBar from '../components/ui/FilterBar';
 import { formatCurrency, formatPercentage, formatNumber } from '../utils/formatters';
 import { filterByTimeRange, filterByPaymentType, filterByGateway, adjustTrendData } from '../utils/filterData';
 import './DetailPage.css';
 
-export default function RecurringPayments() {
+export default function RecurringPayments({ filters }) {
     const navigate = useNavigate();
-
-    // Local filter state
-    const [filters, setFilters] = useState({
-        timeRange: '30 days',
-    });
-
-    const handleFilterChange = (name, value) => {
-        setFilters(prev => ({ ...prev, [name]: value }));
-    };
-
-    // Filter configuration for this page
-    const filterConfig = [
-        {
-            name: 'timeRange',
-            label: 'Time Range',
-            options: ['7 days', '30 days', '90 days', '1 year']
-        }
-    ];
 
     const filteredTrend = useMemo(() => {
         const adjusted = adjustTrendData(renewalTrend, filters);
@@ -65,12 +46,6 @@ export default function RecurringPayments() {
             <PageHeader
                 title="Recurring Payments"
                 description="Renewal authorization rates for subscription payments. Monitor the health of your recurring revenue stream by tracking success rates of scheduled payments. High renewal rates indicate healthy customer retention and effective payment processing."
-            />
-
-            <FilterBar
-                filters={filters}
-                onFilterChange={handleFilterChange}
-                config={filterConfig}
             />
 
             <div className="stats-grid">

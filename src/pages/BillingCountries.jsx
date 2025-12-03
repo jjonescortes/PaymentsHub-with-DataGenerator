@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import PageHeader from '../components/ui/PageHeader';
@@ -7,49 +7,22 @@ import Badge from '../components/ui/Badge';
 import GoogleGeoChart from '../components/charts/GoogleGeoChart';
 import GooglePieChart from '../components/charts/GooglePieChart';
 import GoogleBarChart from '../components/charts/GoogleBarChart';
-import { countriesData, paymentMethodsData, gatewayData, countryTransactions } from '../data/mockData';
-import FilterBar from '../components/ui/FilterBar';
+import { countriesData, paymentMethodsData, gatewayData } from '../data/mockData';
 import { formatCurrency, formatNumber } from '../utils/formatters';
 import { filterByCountry, calculateMetrics } from '../utils/filterData';
 import './DetailPage.css';
 
-export default function BillingCountries({ customData }) {
+export default function BillingCountries({ filters }) {
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
     const urlCountry = searchParams.get('country');
 
-    // Local filter state
-    const [filters, setFilters] = useState({
-        timeRange: '30 days',
-        country: urlCountry || 'All Countries',
-    });
-
-    const handleFilterChange = (name, value) => {
-        setFilters(prev => ({ ...prev, [name]: value }));
-    };
-
-    // Filter configuration for this page
-    const filterConfig = [
-        {
-            name: 'timeRange',
-            label: 'Time Range',
-            options: ['7 days', '30 days', '90 days', '1 year']
-        },
-        {
-            name: 'country',
-            label: 'Country',
-            options: ['All Countries', 'United States', 'United Kingdom', 'Germany', 'France', 'Canada', 'Australia', 'Japan']
-        }
-    ];
-
-    // Prioritize URL param, then local filter
-    const activeCountryFilter = urlCountry || filters.country;
-
-    const dataToUse = customData?.countriesData || countriesData;
+    // Prioritize URL param, then global filter
+    const activeCountryFilter = urlCountry || filters?.country || 'All Countries';
 
     const filteredCountries = useMemo(() => {
-        return filterByCountry(dataToUse, activeCountryFilter);
-    }, [activeCountryFilter, dataToUse]);
+        return filterByCountry(countriesData, activeCountryFilter);
+    }, [activeCountryFilter]);
 
     const metrics = useMemo(() => {
         return calculateMetrics(filteredCountries);
@@ -65,12 +38,6 @@ export default function BillingCountries({ customData }) {
             <PageHeader
                 title="Billing Countries"
                 description="Geographic distribution of payments. Analyze performance across different regions to identify growth opportunities and regional payment issues."
-            />
-
-            <FilterBar
-                filters={filters}
-                onFilterChange={handleFilterChange}
-                config={filterConfig}
             />
 
             {activeCountryFilter !== 'All Countries' && (
@@ -169,64 +136,6 @@ export default function BillingCountries({ customData }) {
                     </table>
                 </div>
             </div>
-
-            {activeCountryFilter !== 'All Countries' && (
-                <div className="table-section" style={{ marginTop: '2rem' }}>
-                    <h3 className="table-title">Recent Transactions - {activeCountryFilter}</h3>
-                    <CountryTransactionsTable countryName={activeCountryFilter} />
-                </div>
-            )}
-        </div>
-    );
-}
-
-function CountryTransactionsTable({ countryName }) {
-    // Find country code
-    const country = countriesData.find(c => c.name === countryName);
-    const countryCode = country ? country.code : null;
-
-    const transactions = React.useMemo(() => {
-        if (!countryCode) return [];
-        return countryTransactions.filter(t => t.countryCode === countryCode);
-    }, [countryCode]);
-
-    if (transactions.length === 0) {
-        return <div className="empty-state">No recent transactions found for this region.</div>;
-    }
-
-    return (
-        <div className="table-container">
-            <table className="data-table">
-                <thead>
-                    <tr>
-                        <th>Transaction ID</th>
-                        <th>Date</th>
-                        <th>Method</th>
-                        <th>Gateway</th>
-                        <th>Amount</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {transactions.map((txn) => (
-                        <tr key={txn.id}>
-                            <td className="font-medium">{txn.id}</td>
-                            <td>{txn.date}</td>
-                            <td>{txn.method}</td>
-                            <td>{txn.gateway}</td>
-                            <td>{txn.amount} {txn.currency}</td>
-                            <td>
-                                <Badge
-                                    variant={txn.status === 'Authorized' ? 'success' : txn.status === 'Declined' ? 'danger' : 'warning'}
-                                    size="sm"
-                                >
-                                    {txn.status}
-                                </Badge>
-                            </td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
         </div>
     );
 }

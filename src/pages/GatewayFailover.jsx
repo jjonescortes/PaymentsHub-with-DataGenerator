@@ -1,53 +1,26 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import PageHeader from '../components/ui/PageHeader';
 import StatCard from '../components/ui/StatCard';
 import Badge from '../components/ui/Badge';
 import GoogleLineChart from '../components/charts/GoogleLineChart';
-import FilterBar from '../components/ui/FilterBar';
 import { gatewayData, incidentsData, gatewayResponseTrends } from '../data/mockData';
 import { formatNumber, formatDuration, getRelativeTime } from '../utils/formatters';
 import { filterByTimeRange, filterByGateway } from '../utils/filterData';
 import './DetailPage.css';
 
-export default function GatewayFailover({ customData }) {
+export default function GatewayFailover({ filters }) {
     const navigate = useNavigate();
-
-    // Local filter state
-    const [filters, setFilters] = useState({
-        timeRange: '24 hours',
-        gateway: 'Any',
-    });
-
-    const handleFilterChange = (name, value) => {
-        setFilters(prev => ({ ...prev, [name]: value }));
-    };
-
-    // Filter configuration for this page
-    const filterConfig = [
-        {
-            name: 'timeRange',
-            label: 'Time Range',
-            options: ['24 hours', '7 days', '30 days']
-        },
-        {
-            name: 'gateway',
-            label: 'Gateway',
-            options: ['Any', 'Stripe', 'Adyen', 'Braintree', 'PayPal', 'Square', 'Checkout.com']
-        }
-    ];
 
     // Apply filters
     const filteredTrend = useMemo(() => {
         return filterByTimeRange(gatewayResponseTrends, filters?.timeRange);
     }, [filters?.timeRange]);
 
-    const dataToUse = customData?.gatewayData || gatewayData;
-
     const filteredGateways = useMemo(() => {
-        return filterByGateway(dataToUse, filters?.gateway);
-    }, [filters?.gateway, dataToUse]);
+        return filterByGateway(gatewayData, filters?.gateway);
+    }, [filters?.gateway]);
 
     const overallSuccessRate = 96.4;
     const avgResponseTime = 252;
@@ -63,12 +36,6 @@ export default function GatewayFailover({ customData }) {
             <PageHeader
                 title="Gateway Failover & Performance"
                 description="Monitor payment gateway health, response times, and incident tracking. This dashboard provides real-time visibility into gateway performance metrics, helping identify degradation before it impacts customers."
-            />
-
-            <FilterBar
-                filters={filters}
-                onFilterChange={handleFilterChange}
-                config={filterConfig}
             />
 
             <div className="stats-grid">
