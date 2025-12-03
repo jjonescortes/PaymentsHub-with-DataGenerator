@@ -7,7 +7,14 @@
     margin: 0 auto;
     padding: var(--spacing-lg);
     display: flex;
+    flex-direction: column;
+    gap: var(--spacing-lg);
+}
+
+.navigation-top {
+    display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: var(--spacing-xl);
     flex-wrap: wrap;
 }
@@ -31,7 +38,6 @@
 .navigation-meta {
     display: flex;
     align-items: center;
-    margin-left: auto;
 }
 
 .navigation-updated {
@@ -40,6 +46,15 @@
 }
 
 .navigation-filters {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    flex-wrap: wrap;
+    flex: 1;
+    justify-content: space-between;
+}
+
+.navigation-filters-group {
     display: flex;
     align-items: center;
     gap: var(--spacing-md);

@@ -1,6 +1,6 @@
 .detail-page {
     padding: var(--spacing-xl);
-    max-width: 1200px;
+    width: 100%;
 }
 
 .back-button {
