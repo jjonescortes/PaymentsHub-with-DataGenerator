@@ -24,7 +24,7 @@ export default function GatewayFailover({ filters }) {
 
     const overallSuccessRate = 96.4;
     const avgResponseTime = 252;
-    const totalIncidents = incidentsData.length;
+    const totalIssues = incidentsData.length;
 
     return (
         <div className="detail-page">
@@ -52,8 +52,8 @@ export default function GatewayFailover({ filters }) {
                     subMetric="weighted average"
                 />
                 <StatCard
-                    label="Incidents Count"
-                    value={formatNumber(totalIncidents)}
+                    label="Gateway Issues"
+                    value={formatNumber(totalIssues)}
                     trend={-15.4}
                     subMetric="last 7 days"
                 />
@@ -113,7 +113,7 @@ export default function GatewayFailover({ filters }) {
             </div>
 
             <div className="table-section" style={{ marginTop: 'var(--spacing-2xl)' }}>
-                <h3 className="table-title">Recent Incidents</h3>
+                <h3 className="table-title">Recent Events</h3>
                 <div className="table-container">
                     <table className="data-table">
                         <thead>

@@ -284,6 +284,12 @@ export const cardUpdaterData = {
     ],
 };
 
+// Account Updater type breakdown (PAN vs Expiration updates)
+export const accountUpdaterTypeData = [
+    { type: 'Card Number (PAN) Updates', count: 4707, percentage: 60.0 },
+    { type: 'Expiration Date Updates', count: 3138, percentage: 40.0 },
+];
+
 // Fraud rules data
 export const fraudRulesData = [
     {
@@ -348,12 +354,12 @@ export const scaTrend = generateTimeSeries(365, 8.7, 0.15);
 
 // Additional time-series data for enhanced charts
 
-// Time-to-recovery data (when retries succeed)
+// Time-to-recovery data (by retry attempt count)
 export const timeToRecoveryData = [
-    { day: 'Day 1', transactions: 48200, revenue: 2890000 },
-    { day: 'Day 3', transactions: 20800, revenue: 1240000 },
-    { day: 'Day 7', transactions: 9800, revenue: 580000 },
-    { day: 'Day 14', transactions: 2400, revenue: 140000 },
+    { attempt: 'Attempt 1', transactions: 48200, revenue: 2890000 },
+    { attempt: 'Attempt 2', transactions: 20800, revenue: 1240000 },
+    { attempt: 'Attempt 3', transactions: 9800, revenue: 580000 },
+    { attempt: 'Attempt 4', transactions: 2400, revenue: 140000 },
 ];
 
 // Card status over time (30 days)
@@ -570,6 +576,13 @@ export const kpiData = {
         trend: -3.1,
         subMetric: '$3.47M blocked',
         icon: 'ShieldAlert',
+        inverse: true,
+    },
+    gatewayFraudDeclines: {
+        value: 892,
+        trend: -5.2,
+        subMetric: 'hard declines from gateway',
+        icon: 'AlertOctagon',
         inverse: true,
     },
     chargebacks: {

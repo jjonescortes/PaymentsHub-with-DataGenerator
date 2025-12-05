@@ -65,7 +65,11 @@ export default function GoogleBarChart({
                 },
                 gridlines: {
                     color: getComputedStyle(document.documentElement).getPropertyValue('--color-grid').trim()
-                }
+                },
+                // Intelligent tick calculation for readability
+                ...(layout === 'vertical' && data.length > 15 && {
+                    showTextEvery: Math.ceil(data.length / 8)
+                })
             },
             vAxis: {
                 textStyle: {
@@ -74,7 +78,11 @@ export default function GoogleBarChart({
                 },
                 gridlines: {
                     color: getComputedStyle(document.documentElement).getPropertyValue('--color-grid').trim()
-                }
+                },
+                // For horizontal bar charts, apply same logic to vAxis
+                ...(layout === 'horizontal' && data.length > 15 && {
+                    showTextEvery: Math.ceil(data.length / 8)
+                })
             },
             chartArea: {
                 width: layout === 'vertical' ? '70%' : '80%',

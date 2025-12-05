@@ -15,7 +15,8 @@ import {
     fraudTrendData,
     chargebackTrendData,
     refundTrendData,
-    gatewayResponseTrends
+    gatewayResponseTrends,
+    retryData
 } from '../data/mockData';
 import { filterByTimeRange, filterByCountry, adjustTrendData } from '../utils/filterData';
 import './HomePage.css';
@@ -139,10 +140,10 @@ export default function HomePage({ filters }) {
 
     return (
         <div className="home-page">
-            {/* Sign-up Activity Performance Section */}
+            {/* Authentication Performance Section */}
             <div className="home-section">
-                <h2 className="section-title">Sign-up Activity Performance</h2>
-                <p className="section-subtitle">Identifying value leakage across regional payment methods and authentication steps.</p>
+                <h2 className="section-title">Authentication Performance</h2>
+                <p className="section-subtitle">Tracking authorization success rates across sign-up and recurring payment flows to identify optimization opportunities.</p>
 
                 <div className="signup-grid">
                     <Card className="map-card">
@@ -190,6 +191,15 @@ export default function HomePage({ filters }) {
                     <div className="signup-metrics">
                         <KPITile
                             icon="TrendingUp"
+                            label="Overall Auth Rate"
+                            value={`${((metrics.signup.value + metrics.renewal.value) / 2).toFixed(1)}%`}
+                            trend={(metrics.signup.trend + metrics.renewal.trend) / 2}
+                            subMetric={`${filters?.timeRange || '30 days'} average`}
+                            link="/metrics/signup-payments"
+                        />
+
+                        <KPITile
+                            icon="UserCheck"
                             label="Sign-up Auth Rate"
                             value={`${metrics.signup.value.toFixed(1)}%`}
                             trend={metrics.signup.trend}
@@ -198,21 +208,12 @@ export default function HomePage({ filters }) {
                         />
 
                         <KPITile
-                            icon={kpiData.gatewayHealth.icon}
-                            label="Gateway Health"
-                            value={kpiData.gatewayHealth.value}
-                            status={kpiData.gatewayHealth.status}
-                            subMetric={kpiData.gatewayHealth.subMetric}
-                            link="/metrics/gateway-failover"
-                        />
-
-                        <KPITile
-                            icon={kpiData.scaChallengeRate.icon}
-                            label="SCA Challenge Rate"
-                            value={`${metrics.sca.value.toFixed(1)}%`}
-                            trend={metrics.sca.trend}
-                            subMetric={kpiData.scaChallengeRate.subMetric}
-                            link="/metrics/sca-challenges"
+                            icon="RefreshCw"
+                            label="Renewal Auth Rate"
+                            value={`${metrics.renewal.value.toFixed(1)}%`}
+                            trend={metrics.renewal.trend}
+                            subMetric={`${filters?.timeRange || '30 days'} trend`}
+                            link="/metrics/recurring-payments"
                         />
                     </div>
                 </div>
@@ -224,15 +225,6 @@ export default function HomePage({ filters }) {
                 <p className="section-subtitle">Recurring payment performance, involuntary churn analysis, and automated recovery efficiency.</p>
 
                 <div className="kpi-grid kpi-grid-4">
-                    <KPITile
-                        icon="RefreshCw"
-                        label="Renewal Auth Rate"
-                        value={`${metrics.renewal.value.toFixed(1)}%`}
-                        trend={metrics.renewal.trend}
-                        subMetric={`${filters?.timeRange || '30 days'} trend`}
-                        link="/metrics/recurring-payments"
-                    />
-
                     <KPITile
                         icon={kpiData.retryRecovery.icon}
                         label="Retry Recovery"
@@ -252,6 +244,16 @@ export default function HomePage({ filters }) {
                     />
 
                     <KPITile
+                        icon={kpiData.gatewayFraudDeclines.icon}
+                        label="Issuer Fraud Blocks"
+                        value={kpiData.gatewayFraudDeclines.value}
+                        trend={kpiData.gatewayFraudDeclines.trend}
+                        subMetric="flagged by issuer/gateway"
+                        link="/metrics/fraud-protection"
+                        inverse={kpiData.gatewayFraudDeclines.inverse}
+                    />
+
+                    <KPITile
                         icon={kpiData.recoveredRevenue.icon}
                         label="Recovered Revenue"
                         value={`$${(kpiData.recoveredRevenue.value / 1000000).toFixed(2)}M`}
@@ -268,6 +270,7 @@ export default function HomePage({ filters }) {
                 <p className="section-subtitle">Tracking the flow from Tokenization to Fraud Scoring, Refunds, and Chargebacks.</p>
 
                 <div className="kpi-grid kpi-grid-4">
+                    {/* Tokenization tile hidden but keeping code for future use
                     <KPITile
                         icon={kpiData.tokenizationRate.icon}
                         label="Tokenization Rate"
@@ -275,6 +278,16 @@ export default function HomePage({ filters }) {
                         trend={kpiData.tokenizationRate.trend}
                         subMetric={kpiData.tokenizationRate.subMetric}
                         link="/metrics/tokenization"
+                    />
+                    */}
+
+                    <KPITile
+                        icon={kpiData.scaChallengeRate.icon}
+                        label="SCA Challenge Rate"
+                        value={`${metrics.sca.value.toFixed(1)}%`}
+                        trend={metrics.sca.trend}
+                        subMetric={kpiData.scaChallengeRate.subMetric}
+                        link="/metrics/sca-challenges"
                     />
 
                     <KPITile

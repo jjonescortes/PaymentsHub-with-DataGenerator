@@ -52,7 +52,10 @@ export function filterByCountry(countries, countryFilter) {
         return countries;
     }
 
-    return countries.filter(country => country.code === countryFilter);
+    // Match by both code and name to support different filter formats
+    return countries.filter(country =>
+        country.code === countryFilter || country.name === countryFilter
+    );
 }
 
 /**

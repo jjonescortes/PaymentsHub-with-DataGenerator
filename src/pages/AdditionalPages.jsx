@@ -27,7 +27,8 @@ import {
     recoveredRevenueComparison,
     recoveryBreakdownTotal,
     recoveryBreakdownOverTime,
-    countriesData
+    countriesData,
+    accountUpdaterTypeData
 } from '../data/mockData';
 import { formatNumber } from '../utils/formatters';
 import { filterByTimeRange, filterByPaymentType, filterByGateway, adjustTrendData } from '../utils/filterData';
@@ -110,7 +111,7 @@ export function PaymentRetries({ filters }) {
                 <GoogleBarChart
                     data={timeToRecoveryData}
                     dataKey="revenue"
-                    xKey="day"
+                    xKey="attempt"
                     color="#10b981"
                     height={300}
                 />
@@ -183,6 +184,29 @@ export function AccountUpdater({ filters }) {
                 <StatCard label="Expired Cards" value={formatNumber(892000)} trend={-5.4} subMetric="requiring updates" />
                 <StatCard label="Update Success" value={formatNumber(7845)} trend={12.1} subMetric="cards updated" />
                 <StatCard label="Update Failed" value={formatNumber(1234)} trend={-3.2} subMetric="update failures" />
+            </div>
+
+            <div className="distribution-section">
+                <div className="chart-column">
+                    <h3 className="chart-title">Update Type Distribution</h3>
+                    <GooglePieChart
+                        data={accountUpdaterTypeData}
+                        dataKey="percentage"
+                        nameKey="type"
+                        height={300}
+                    />
+                </div>
+                <div className="chart-column">
+                    <h3 className="chart-title">Update Breakdown</h3>
+                    <GoogleBarChart
+                        data={accountUpdaterTypeData}
+                        dataKey="count"
+                        xKey="type"
+                        color="#6C43E0"
+                        height={300}
+                        layout="horizontal"
+                    />
+                </div>
             </div>
 
             <div className="chart-section">

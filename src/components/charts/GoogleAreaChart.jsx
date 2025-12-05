@@ -46,7 +46,11 @@ export default function GoogleAreaChart({
                 },
                 gridlines: {
                     color: getComputedStyle(document.documentElement).getPropertyValue('--color-grid').trim()
-                }
+                },
+                // Intelligent tick calculation for readability
+                ...(data.length > 20 && {
+                    showTextEvery: Math.ceil(data.length / 10)
+                })
             },
             vAxis: {
                 textStyle: {
