@@ -1,35 +1,62 @@
 import React, { useMemo, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
-import KPITile from '../components/tiles/KPITile';
+import { ArrowUpDown, ArrowUp, ArrowDown, TrendingUp, UserCheck, RefreshCw } from 'lucide-react';
+import StatCard from '../components/ui/StatCard';
 import Card from '../components/ui/Card';
 import GoogleGeoChart from '../components/charts/GoogleGeoChart';
-import Badge from '../components/ui/Badge';
+import FilterBar from '../components/ui/FilterBar';
 import {
-    kpiData,
     countriesData,
-    authRateTrend,
-    renewalTrend,
-    scaTrend,
-    tokenizationMigrationTrend,
-    fraudTrendData,
-    chargebackTrendData,
-    refundTrendData,
-    gatewayResponseTrends,
-    retryData
+    paymentAuthData,
+    accountUpdaterRecoveryData
 } from '../data/mockData';
-import { filterByTimeRange, filterByCountry, adjustTrendData } from '../utils/filterData';
+import { filterByCountry } from '../utils/filterData';
+import { formatNumber } from '../utils/formatters';
 import './HomePage.css';
 
 export default function HomePage({ filters }) {
     const navigate = useNavigate();
-    const [sortBy, setSortBy] = useState('volume'); // 'volume', 'transactions', 'name'
-    const [sortOrder, setSortOrder] = useState('desc'); // 'asc' or 'desc'
+    const [sortBy, setSortBy] = useState('volume');
+    const [sortOrder, setSortOrder] = useState('desc');
 
-    // Filter countries for map
+    const [localFilters, setLocalFilters] = useState({
+        timeRange: '30 days',
+        country: 'All',
+        gateway: 'All',
+        paymentMethod: 'All'
+    });
+
+    const handleFilterChange = (filterName, value) => {
+        setLocalFilters(prev => ({ ...prev, [filterName]: value }));
+    };
+
+    const filterConfig = [
+        {
+            name: 'timeRange',
+            label: 'Date',
+            options: ['7 days', '30 days', '90 days', '1 year']
+        },
+        {
+            name: 'country',
+            label: 'Country',
+            options: ['All', 'United States', 'United Kingdom', 'Germany', 'France']
+        },
+        {
+            name: 'gateway',
+            label: 'Gateway',
+            options: ['All', 'Stripe', 'Adyen', 'Braintree', 'PayPal']
+        },
+        {
+            name: 'paymentMethod',
+            label: 'Payment Method',
+            options: ['All', 'Credit Card', 'Debit Card', 'PayPal', 'Apple Pay']
+        }
+    ];
+
+    // Countries for map - show all countries for visualization
     const filteredCountries = useMemo(() => {
-        return filterByCountry(countriesData, filters?.country);
-    }, [filters?.country]);
+        return countriesData;
+    }, []);
 
     // Sorted countries for list
     const sortedCountries = useMemo(() => {
@@ -66,50 +93,6 @@ export default function HomePage({ filters }) {
         navigate(`/metrics/billing-countries?country=${encodeURIComponent(countryName)}`);
     };
 
-    // Calculate dynamic metrics based on filters
-    const metrics = useMemo(() => {
-        const timeRange = filters?.timeRange || '30 days';
-
-        // Helper to get latest value and trend from time series
-        const getMetric = (data, valueKey = 'value') => {
-            // Apply mock filtering to trend data
-            const adjustedData = adjustTrendData(data, filters);
-            const filtered = filterByTimeRange(adjustedData, timeRange);
-
-            if (!filtered || filtered.length === 0) return { value: 0, trend: 0 };
-
-            const latest = filtered[filtered.length - 1];
-            const previous = filtered[0]; // Compare with start of period
-
-            const val = latest[valueKey];
-            const prevVal = previous[valueKey];
-
-            const trend = prevVal ? ((val - prevVal) / prevVal) * 100 : 0;
-
-            return { value: val, trend };
-        };
-
-        // Helper for summing up values (e.g. fraud blocks)
-        const getSumMetric = (data, valueKey) => {
-            const adjustedData = adjustTrendData(data, filters);
-            const filtered = filterByTimeRange(adjustedData, timeRange);
-            const sum = filtered.reduce((acc, curr) => acc + (curr[valueKey] || 0), 0);
-            return { value: sum };
-        };
-
-        const signup = getMetric(authRateTrend);
-        const renewal = getMetric(renewalTrend);
-        const sca = getMetric(scaTrend);
-        const fraud = getSumMetric(fraudTrendData, 'blockedCount');
-
-        return {
-            signup,
-            renewal,
-            sca,
-            fraud
-        };
-    }, [filters]);
-
     // Listen for country selection events from the map
     useEffect(() => {
         const handleCountrySelected = (event) => {
@@ -121,34 +104,36 @@ export default function HomePage({ filters }) {
         return () => window.removeEventListener('countrySelected', handleCountrySelected);
     }, [navigate]);
 
-    const activeFiltersCount = [
-        filters?.country !== 'All Countries',
-        filters?.gateway !== 'Any',
-        filters?.paymentType !== 'All Types'
-    ].filter(Boolean).length;
-
     const SortIcon = ({ column }) => {
         if (sortBy !== column) return <ArrowUpDown size={14} className="sort-icon-inactive" />;
         return sortOrder === 'asc' ? <ArrowUp size={14} /> : <ArrowDown size={14} />;
     };
 
-    const formatNumber = (num) => {
+    const formatNumberShort = (num) => {
         if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
         if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
         return num.toString();
     };
 
+    // Calculate Account Updater lift percentage
+    const accountUpdaterLift = (
+        (accountUpdaterRecoveryData.revenueRecovered /
+            (accountUpdaterRecoveryData.revenueRecovered +
+                (accountUpdaterRecoveryData.revenueAtRisk - accountUpdaterRecoveryData.revenueRecovered))) * 100
+    ).toFixed(1);
+
     return (
         <div className="home-page">
-            {/* Authentication Performance Section */}
+            {/* Payment Authorizations Section */}
             <div className="home-section">
-                <h2 className="section-title">Authentication Performance</h2>
-                <p className="section-subtitle">Tracking authorization success rates across sign-up and recurring payment flows to identify optimization opportunities.</p>
+                <h2 className="section-title">Payment Authorizations</h2>
+                <p className="section-subtitle">Track where payments are coming from and how they are performing</p>
 
-                <div className="signup-grid">
+                <div className="payments-grid">
+                    {/* Left: Map Module */}
                     <Card className="map-card">
                         <h3 className="map-title">Global Payment Volume Distribution</h3>
-                        <GoogleGeoChart countriesData={filteredCountries} height="100%" />
+                        <GoogleGeoChart countriesData={filteredCountries} height={500} />
 
                         {/* Country List */}
                         <div className="country-list-container">
@@ -173,151 +158,129 @@ export default function HomePage({ filters }) {
                                 </button>
                             </div>
                             <div className="country-list-body">
-                                {sortedCountries.map((country, index) => (
+                                {sortedCountries.slice(0, 10).map((country) => (
                                     <div
                                         key={country.name}
                                         className="country-list-row"
                                         onClick={() => handleCountryClick(country.name)}
                                     >
                                         <span className="country-list-name">{country.name}</span>
-                                        <span className="country-list-stat">${formatNumber(country.volume)}</span>
-                                        <span className="country-list-stat">{formatNumber(country.transactions)}</span>
+                                        <span className="country-list-stat">${formatNumberShort(country.volume)}</span>
+                                        <span className="country-list-stat">{formatNumberShort(country.transactions)}</span>
                                     </div>
                                 ))}
                             </div>
                         </div>
                     </Card>
 
-                    <div className="signup-metrics">
-                        <KPITile
-                            icon="TrendingUp"
-                            label="Overall Auth Rate"
-                            value={`${((metrics.signup.value + metrics.renewal.value) / 2).toFixed(1)}%`}
-                            trend={(metrics.signup.trend + metrics.renewal.trend) / 2}
-                            subMetric={`${filters?.timeRange || '30 days'} average`}
-                            link="/metrics/signup-payments"
+                    {/* Right: Three Auth Rate Modules */}
+                    <div className="auth-modules">
+                        <StatCard
+                            icon={TrendingUp}
+                            label="Overall Payment Authorization"
+                            value={`${paymentAuthData.overall.authRate.toFixed(1)}%`}
+                            trend={paymentAuthData.overall.trend}
+                            subMetric={`$${formatNumber(paymentAuthData.overall.volume)} authorized`}
+                            link="/payment-authorizations?type=all"
                         />
 
-                        <KPITile
-                            icon="UserCheck"
-                            label="Sign-up Auth Rate"
-                            value={`${metrics.signup.value.toFixed(1)}%`}
-                            trend={metrics.signup.trend}
-                            subMetric={`${filters?.timeRange || '30 days'} trend`}
-                            link="/metrics/signup-payments"
+                        <StatCard
+                            icon={UserCheck}
+                            label="Sign Up Payment Authorization"
+                            value={`${paymentAuthData.signUp.authRate.toFixed(1)}%`}
+                            trend={paymentAuthData.signUp.trend}
+                            subMetric={`$${formatNumber(paymentAuthData.signUp.volume)} authorized`}
+                            link="/payment-authorizations?type=signup"
                         />
 
-                        <KPITile
-                            icon="RefreshCw"
-                            label="Renewal Auth Rate"
-                            value={`${metrics.renewal.value.toFixed(1)}%`}
-                            trend={metrics.renewal.trend}
-                            subMetric={`${filters?.timeRange || '30 days'} trend`}
-                            link="/metrics/recurring-payments"
+                        <StatCard
+                            icon={RefreshCw}
+                            label="Recurring Payment Authorization"
+                            value={`${paymentAuthData.recurring.authRate.toFixed(1)}%`}
+                            trend={paymentAuthData.recurring.trend}
+                            subMetric={`$${formatNumber(paymentAuthData.recurring.volume)} authorized`}
+                            link="/payment-authorizations?type=recurring"
                         />
                     </div>
                 </div>
             </div>
 
-            {/* Recurring Activity Performances Section */}
+            {/* Account Updater Recovery */}
             <div className="home-section">
-                <h2 className="section-title">Recurring Activity Performances</h2>
-                <p className="section-subtitle">Recurring payment performance, involuntary churn analysis, and automated recovery efficiency.</p>
+                <h2 className="section-title">Payment Recovery Engine</h2>
+                <p className="section-subtitle">Optimize your safety nets and automated tools to maximize successful billing.</p>
 
-                <div className="kpi-grid kpi-grid-4">
-                    <KPITile
-                        icon={kpiData.retryRecovery.icon}
-                        label="Retry Recovery"
-                        value={kpiData.retryRecovery.value}
-                        trend={kpiData.retryRecovery.trend}
-                        subMetric={kpiData.retryRecovery.subMetric}
-                        link="/metrics/payment-retries"
+                <div className="stats-grid stats-grid-4">
+                    <StatCard
+                        label="Updated Cards"
+                        value={`${accountUpdaterLift}%`}
+                        trend={8.2}
+                        subMetric={`$${formatNumber(accountUpdaterRecoveryData.revenueRecovered)} recovered`}
+                        link="/account-updater-recovery"
                     />
 
-                    <KPITile
-                        icon={kpiData.cardUpdates.icon}
-                        label="Account Updater"
-                        value={kpiData.cardUpdates.value}
-                        trend={kpiData.cardUpdates.trend}
-                        subMetric={kpiData.cardUpdates.subMetric}
-                        link="/metrics/account-updater"
+                    <StatCard
+                        label="Fail-over Gateway Recovery"
+                        value="60.0%"
+                        trend={6.8}
+                        subMetric="$3.14M recovered"
+                        link="/backup-gateway-recovery"
                     />
 
-                    <KPITile
-                        icon={kpiData.gatewayFraudDeclines.icon}
-                        label="Issuer Fraud Blocks"
-                        value={kpiData.gatewayFraudDeclines.value}
-                        trend={kpiData.gatewayFraudDeclines.trend}
-                        subMetric="flagged by issuer/gateway"
-                        link="/metrics/fraud-protection"
-                        inverse={kpiData.gatewayFraudDeclines.inverse}
+                    <StatCard
+                        label="Payment Retry Recovery"
+                        value="62.0%"
+                        trend={8.5}
+                        subMetric="$4.85M recovered"
+                        link="/payment-retry-recovery"
                     />
 
-                    <KPITile
-                        icon={kpiData.recoveredRevenue.icon}
-                        label="Recovered Revenue"
-                        value={`$${(kpiData.recoveredRevenue.value / 1000000).toFixed(2)}M`}
-                        trend={kpiData.recoveredRevenue.trend}
-                        subMetric={kpiData.recoveredRevenue.subMetric}
-                        link="/metrics/recovered-revenue"
+                    <StatCard
+                        label="Dunning Recovery"
+                        value="34.25%"
+                        trend={-11}
+                        subMetric="40,829 recovered / 119,210 in dunning"
+                        link="/dunning-recovery"
                     />
                 </div>
             </div>
 
-            {/* Payment Lifecycle Section */}
+            {/* Additional Metrics */}
             <div className="home-section">
-                <h2 className="section-title">Payment Lifecycle</h2>
-                <p className="section-subtitle">Tracking the flow from Tokenization to Fraud Scoring, Refunds, and Chargebacks.</p>
+                <h2 className="section-title">Risk and Dispute Management</h2>
+                <p className="section-subtitle">Analyze transaction blocks, payment security measures, and financial impacts of disputes and refunds.</p>
 
-                <div className="kpi-grid kpi-grid-4">
-                    {/* Tokenization tile hidden but keeping code for future use
-                    <KPITile
-                        icon={kpiData.tokenizationRate.icon}
-                        label="Tokenization Rate"
-                        value={kpiData.tokenizationRate.value}
-                        trend={kpiData.tokenizationRate.trend}
-                        subMetric={kpiData.tokenizationRate.subMetric}
-                        link="/metrics/tokenization"
-                    />
-                    */}
-
-                    <KPITile
-                        icon={kpiData.scaChallengeRate.icon}
-                        label="SCA Challenge Rate"
-                        value={`${metrics.sca.value.toFixed(1)}%`}
-                        trend={metrics.sca.trend}
-                        subMetric={kpiData.scaChallengeRate.subMetric}
-                        link="/metrics/sca-challenges"
+                <div className="stats-grid stats-grid-4">
+                    <StatCard
+                        label="Customer Authentications"
+                        value="89.2%"
+                        trend={4.2}
+                        subMetric="authentication success rate"
+                        link="/customer-authentications"
                     />
 
-                    <KPITile
-                        icon={kpiData.fraudBlocks.icon}
+                    <StatCard
                         label="Fraud Blocks"
-                        value={metrics.fraud.value.toLocaleString()}
-                        trend={kpiData.fraudBlocks.trend}
-                        subMetric="total blocks"
-                        link="/metrics/fraud-protection"
-                        inverse={kpiData.fraudBlocks.inverse}
+                        value="1,456"
+                        trend={-3.1}
+                        subMetric="$3.47M blocked"
+                        link="/fraud-blocks"
                     />
 
-                    <KPITile
-                        icon={kpiData.refunds.icon}
+                    <StatCard
                         label="Refunds"
-                        value={kpiData.refunds.value}
-                        trend={kpiData.refunds.trend}
-                        subMetric={kpiData.refunds.subMetric}
-                        link="/metrics/refunds"
-                        inverse={kpiData.refunds.inverse}
+                        value="1,823"
+                        trend={0.3}
+                        subMetric="$437.5K refunded"
+                        link="/refunds-detail"
                     />
 
-                    <KPITile
-                        icon={kpiData.chargebacks.icon}
+                    <StatCard
                         label="Chargebacks"
-                        value={kpiData.chargebacks.value}
-                        trend={kpiData.chargebacks.trend}
-                        subMetric={kpiData.chargebacks.subMetric}
-                        link="/metrics/chargebacks"
-                        inverse={kpiData.chargebacks.inverse}
+                        value="234"
+                        trend={-0.8}
+                        subMetric="$56.1K disputed"
+                        link="/chargebacks-detail"
                     />
                 </div>
             </div>

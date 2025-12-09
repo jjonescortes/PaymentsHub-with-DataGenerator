@@ -607,6 +607,226 @@ export const kpiData = {
     },
 };
 
+// Payment Authorization Data (9.2)
+export const paymentAuthData = {
+    overall: { authRate: 91.8, trend: 1.5, volume: 45200000, previousRate: 90.4 },
+    signUp: { authRate: 92.4, trend: 2.1, volume: 28500000, previousRate: 90.6 },
+    recurring: { authRate: 89.7, trend: 0.8, volume: 16700000, previousRate: 89.0 }
+};
+
+export const authRateOverTime = generateTimeSeries(30, 91.8, 0.02);
+
+export const paymentMethodSuccessRates = [
+    { method: 'Visa', authRate: 93.2, volume: 18500000 },
+    { method: 'Mastercard', authRate: 92.8, volume: 15200000 },
+    { method: 'American Express', authRate: 91.4, volume: 8900000 },
+    { method: 'Discover', authRate: 90.6, volume: 2600000 }
+];
+
+export const gatewaySuccessRates = [
+    { gateway: 'Stripe', authRate: 94.1, volume: 24580000 },
+    { gateway: 'Adyen', authRate: 93.6, volume: 17860000 },
+    { gateway: 'Braintree', authRate: 91.2, volume: 8940000 },
+    { gateway: 'PayPal', authRate: 92.8, volume: 6720000 }
+];
+
+export const cardBinSuccessRates = [
+    { bin: '411111', cardType: 'Visa Credit', authRate: 94.5, volume: 5200000 },
+    { bin: '542418', cardType: 'Mastercard Credit', authRate: 93.8, volume: 4800000 },
+    { bin: '378282', cardType: 'Amex', authRate: 92.1, volume: 3200000 },
+    { bin: '601100', cardType: 'Discover', authRate: 91.4, volume: 2100000 },
+    { bin: '555555', cardType: 'Mastercard Debit', authRate: 92.6, volume: 3800000 },
+    { bin: '424242', cardType: 'Visa Debit', authRate: 93.2, volume: 4200000 },
+    { bin: '371449', cardType: 'Amex Corporate', authRate: 91.8, volume: 2800000 },
+    { bin: '651111', cardType: 'Discover Debit', authRate: 90.9, volume: 1900000 },
+    { bin: '510510', cardType: 'Mastercard Prepaid', authRate: 89.5, volume: 1500000 },
+    { bin: '450000', cardType: 'Visa Business', authRate: 93.7, volume: 3600000 }
+];
+
+export const paymentDeclineReasons = [
+    { reason: 'Insufficient Funds', type: 'Soft', count: 1245000, percentage: 28.4, volume: 289000000 },
+    { reason: 'Card Expired', type: 'Soft', count: 1120000, percentage: 25.6, volume: 268000000 },
+    { reason: 'Invalid Card Number', type: 'Hard', count: 892000, percentage: 20.4, volume: 214000000 },
+    { reason: 'Fraud Suspected', type: 'Hard', count: 523000, percentage: 11.9, volume: 125000000 },
+    { reason: 'Issuer Declined', type: 'Soft', count: 389000, percentage: 8.9, volume: 93000000 },
+    { reason: 'CVV Mismatch', type: 'Hard', count: 156000, percentage: 3.6, volume: 37000000 },
+    { reason: 'Other', type: 'Hard', count: 52000, percentage: 1.2, volume: 12000000 }
+];
+
+// Account Updater Recovery Data (9.3)
+export const accountUpdaterRecoveryData = {
+    successfulUpdates: 7845,
+    expiredCards: 892000,
+    revenueAtRisk: 12450000,
+    revenueRecovered: 8920000,
+    recoveryRate: 71.6
+};
+
+export const updatesOverTime = Array.from({ length: 30 }, (_, i) => ({
+    date: new Date(Date.now() - (29 - i) * 86400000).toISOString().split('T')[0],
+    updates: 250 + Math.floor((Math.random() - 0.5) * 80)
+}));
+
+export const updateTypeDistribution = [
+    { type: 'Card Number', count: 4707, percentage: 60.0 },
+    { type: 'Expiration Date', count: 3138, percentage: 40.0 }
+];
+
+export const updatesByCardType = [
+    { cardType: 'Visa', count: 3530, percentage: 45.0 },
+    { cardType: 'Mastercard', count: 2746, percentage: 35.0 },
+    { cardType: 'American Express', count: 1177, percentage: 15.0 },
+    { cardType: 'Discover', count: 392, percentage: 5.0 }
+];
+
+// Backup Gateway Recovery Data (9.4)
+export const backupGatewayRecoveryData = {
+    successfulTransactions: 12450,
+    attemptedTransactions: 18900,
+    revenueAtRisk: 5230000,
+    revenueRecovered: 3140000,
+    recoveryRate: 60.0
+};
+
+export const backupGatewayOverTime = Array.from({ length: 30 }, (_, i) => ({
+    date: new Date(Date.now() - (29 - i) * 86400000).toISOString().split('T')[0],
+    successful: 400 + Math.floor((Math.random() - 0.5) * 100)
+}));
+
+export const backupGatewayDetails = [
+    { cardType: 'Visa', initialGateway: 'Stripe', backupGateway: 'Adyen', attempted: 5200, successful: 3120, percentage: 28.5, recovered: 890000 },
+    { cardType: 'Mastercard', initialGateway: 'Braintree', backupGateway: 'Stripe', attempted: 4800, successful: 2880, percentage: 26.3, recovered: 780000 },
+    { cardType: 'American Express', initialGateway: 'Adyen', backupGateway: 'Stripe', attempted: 3200, successful: 1920, percentage: 17.5, recovered: 520000 },
+    { cardType: 'Visa Debit', initialGateway: 'Stripe', backupGateway: 'Checkout.com', attempted: 2900, successful: 1740, percentage: 15.9, recovered: 470000 },
+    { cardType: 'Mastercard Debit', initialGateway: 'PayPal', backupGateway: 'Stripe', attempted: 2800, successful: 1790, percentage: 11.8, recovered: 480000 }
+];
+
+// Payment Retry Recovery Data (9.5)
+export const paymentRetryRecoveryData = {
+    successfulTransactions: 81200,
+    attemptedTransactions: 130000,
+    revenueAtRisk: 7820000,
+    revenueRecovered: 4850000,
+    recoveryRate: 62.0
+};
+
+export const retrySuccessOverTime = Array.from({ length: 30 }, (_, i) => ({
+    date: new Date(Date.now() - (29 - i) * 86400000).toISOString().split('T')[0],
+    successful: 2600 + Math.floor((Math.random() - 0.5) * 400)
+}));
+
+export const retryAuthRateByAttempt = [
+    { attempt: '1st Retry', authRate: 59.6, count: 48200 },
+    { attempt: '2nd Retry', authRate: 25.7, count: 20800 },
+    { attempt: '3rd Retry', authRate: 12.1, count: 9800 },
+    { attempt: '4th Retry', authRate: 2.6, count: 2400 }
+];
+
+// Customer Authentications Data (9.7)
+export const customerAuthData = {
+    challenges: 24538400,
+    challengeTrend: 3.1,
+    completions: 21888230,
+    completionTrend: 4.2,
+    successRate: 89.2
+};
+
+export const authChallengesOverTime = Array.from({ length: 30 }, (_, i) => ({
+    date: new Date(Date.now() - (29 - i) * 86400000).toISOString().split('T')[0],
+    challenges: 800000 + Math.floor((Math.random() - 0.5) * 100000)
+}));
+
+export const authCompletionsOverTime = Array.from({ length: 30 }, (_, i) => ({
+    date: new Date(Date.now() - (29 - i) * 86400000).toISOString().split('T')[0],
+    completions: 710000 + Math.floor((Math.random() - 0.5) * 90000)
+}));
+
+export const authChallengeDistribution = [
+    { method: 'Card 3DS', challenges: 19443200, percentage: 79.2 },
+    { method: 'Klarna', challenges: 2453840, percentage: 10.0 },
+    { method: 'PayPal', challenges: 1471304, percentage: 6.0 },
+    { method: 'Apple Pay', challenges: 736652, percentage: 3.0 },
+    { method: 'Other', challenges: 433292, percentage: 1.8 }
+];
+
+export const authSuccessRates = [
+    { method: 'Card 3DS', successRate: 87.3, challenges: 19443200, completions: 16971913 },
+    { method: 'Klarna', successRate: 92.1, challenges: 2453840, completions: 2260086 },
+    { method: 'PayPal', successRate: 95.4, challenges: 1471304, completions: 1403624 },
+    { method: 'Apple Pay', successRate: 96.8, challenges: 736652, completions: 713079 },
+    { method: 'Other', successRate: 88.5, challenges: 433292, percentages: 383463 }
+];
+
+export const authenticationDetails = [
+    { authType: 'Card 3DS', gateway: 'Stripe', authProvider: 'Stripe 3DS', challenges: 8500000, completions: 7395000, successRate: 87.0 },
+    { authType: 'Card 3DS', gateway: 'Adyen', authProvider: 'Adyen 3DS', challenges: 6800000, completions: 5984000, successRate: 88.0 },
+    { authType: 'Card 3DS', gateway: 'Braintree', authProvider: 'Braintree 3DS', challenges: 4143200, completions: 3596992, successRate: 86.8 },
+    { authType: 'Klarna', gateway: 'Stripe', authProvider: 'Stripe (Wrapper)', challenges: 1471304, completions: 1355101, successRate: 92.1 },
+    { authType: 'PayPal', gateway: 'PayPal', authProvider: 'PayPal Native', challenges: 1471304, completions: 1403624, successRate: 95.4 },
+    { authType: 'Apple Pay', gateway: 'Stripe', authProvider: 'Apple', challenges: 589322, completions: 570423, successRate: 96.8 },
+    { authType: 'Apple Pay', gateway: 'Adyen', authProvider: 'Apple', challenges: 147330, completions: 142656, successRate: 96.8 }
+];
+
+// Enhanced Fraud Data (9.8)
+export const fraudBlocksData = {
+    blockedTransactions: 1456,
+    trend: -3.1,
+    blockedVolume: 3470000,
+    avgRiskScore: 23.4,
+    riskScoreTrend: -1.2
+};
+
+export const avgRiskScoreOverTime = Array.from({ length: 30 }, (_, i) => ({
+    date: new Date(Date.now() - (29 - i) * 86400000).toISOString().split('T')[0],
+    avgScore: 23.4 + (Math.random() - 0.5) * 5
+}));
+
+// Enhanced Refund Data (9.9)
+export const refundsDetailData = {
+    refundTransactions: 1823,
+    transactionTrend: 0.3,
+    refundVolume: 437500,
+    volumeTrend: 0.5,
+    avgRefund: 240
+};
+
+export const refundTransactionsOverTime = Array.from({ length: 30 }, (_, i) => ({
+    date: new Date(Date.now() - (29 - i) * 86400000).toISOString().split('T')[0],
+    transactions: 1823 + Math.floor((Math.random() - 0.5) * 200)
+}));
+
+export const refundVolumeOverTime = Array.from({ length: 30 }, (_, i) => ({
+    date: new Date(Date.now() - (29 - i) * 86400000).toISOString().split('T')[0],
+    volume: 437500 + Math.floor((Math.random() - 0.5) * 50000)
+}));
+
+// Enhanced Chargeback Data (9.10)
+export const chargebacksDetailData = {
+    chargebackTransactions: 234,
+    transactionTrend: -0.8,
+    chargebackVolume: 56100,
+    volumeTrend: -1.2,
+    winRate: 58.3
+};
+
+export const chargebackTransactionsOverTime = Array.from({ length: 30 }, (_, i) => ({
+    date: new Date(Date.now() - (29 - i) * 86400000).toISOString().split('T')[0],
+    transactions: 234 + Math.floor((Math.random() - 0.5) * 40)
+}));
+
+export const chargebackVolumeOverTime = Array.from({ length: 30 }, (_, i) => ({
+    date: new Date(Date.now() - (29 - i) * 86400000).toISOString().split('T')[0],
+    volume: 56100 + Math.floor((Math.random() - 0.5) * 10000)
+}));
+
+export const chargebackDetails = [
+    { bin: '411111', cardType: 'Visa Credit', gateway: 'Stripe', count: 89, percentage: 38.0, volume: 21340 },
+    { bin: '542418', cardType: 'Mastercard Credit', gateway: 'Adyen', count: 67, percentage: 28.6, volume: 16080 },
+    { bin: '378282', cardType: 'Amex', gateway: 'Braintree', count: 45, percentage: 19.2, volume: 10800 },
+    { bin: '424242', cardType: 'Visa Debit', gateway: 'Stripe', count: 23, percentage: 9.8, volume: 5520 },
+    { bin: '555555', cardType: 'Mastercard Debit', gateway: 'PayPal', count: 10, percentage: 4.4, volume: 2400 }
+];
+
 // Export all data
 export default {
     countriesData,
@@ -643,4 +863,37 @@ export default {
     recoveredRevenueComparison,
     recoveryBreakdownTotal,
     recoveryBreakdownOverTime,
+    accountUpdaterTypeData,
+    // New data exports
+    paymentAuthData,
+    authRateOverTime,
+    paymentMethodSuccessRates,
+    gatewaySuccessRates,
+    cardBinSuccessRates,
+    paymentDeclineReasons,
+    accountUpdaterRecoveryData,
+    updatesOverTime,
+    updateTypeDistribution,
+    updatesByCardType,
+    backupGatewayRecoveryData,
+    backupGatewayOverTime,
+    backupGatewayDetails,
+    paymentRetryRecoveryData,
+    retrySuccessOverTime,
+    retryAuthRateByAttempt,
+    customerAuthData,
+    authChallengesOverTime,
+    authCompletionsOverTime,
+    authChallengeDistribution,
+    authSuccessRates,
+    authenticationDetails,
+    fraudBlocksData,
+    avgRiskScoreOverTime,
+    refundsDetailData,
+    refundTransactionsOverTime,
+    refundVolumeOverTime,
+    chargebacksDetailData,
+    chargebackTransactionsOverTime,
+    chargebackVolumeOverTime,
+    chargebackDetails,
 };

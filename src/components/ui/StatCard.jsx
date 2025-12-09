@@ -18,7 +18,6 @@ export default function StatCard({ label, value, trend, subMetric, icon: Icon, l
     return (
         <Card className="stat-card">
             <div className="stat-card-header">
-                {Icon && <Icon className="stat-card-icon" size={20} />}
                 <span className="stat-card-label">{label}</span>
             </div>
 
