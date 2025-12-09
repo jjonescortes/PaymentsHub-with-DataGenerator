@@ -24,7 +24,6 @@ export default function RefundsDetail() {
     const [filters, setFilters] = useState({
         timeRange: '30 days',
         country: 'All',
-        gateway: 'All',
         paymentMethod: 'All'
     });
 
@@ -42,11 +41,6 @@ export default function RefundsDetail() {
             name: 'country',
             label: 'Country',
             options: ['All', 'United States', 'United Kingdom', 'Germany', 'France']
-        },
-        {
-            name: 'gateway',
-            label: 'Gateway',
-            options: ['All', 'Stripe', 'Adyen', 'Braintree', 'PayPal']
         },
         {
             name: 'paymentMethod',

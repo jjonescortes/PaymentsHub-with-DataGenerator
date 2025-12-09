@@ -24,8 +24,7 @@ export default function FraudBlocksDetail() {
     const [filters, setFilters] = useState({
         timeRange: '30 days',
         country: 'All',
-        gateway: 'All',
-        paymentMethod: 'All'
+        cardType: 'All'
     });
 
     const handleFilterChange = (filterName, value) => {
@@ -44,14 +43,9 @@ export default function FraudBlocksDetail() {
             options: ['All', 'United States', 'United Kingdom', 'Germany', 'France']
         },
         {
-            name: 'gateway',
-            label: 'Gateway',
-            options: ['All', 'Stripe', 'Adyen', 'Braintree', 'PayPal']
-        },
-        {
-            name: 'paymentMethod',
-            label: 'Payment Method',
-            options: ['All', 'Credit Card', 'Debit Card', 'PayPal', 'Apple Pay']
+            name: 'cardType',
+            label: 'Card Type',
+            options: ['All', 'Visa', 'Mastercard', 'Amex', 'Discover']
         }
     ];
 

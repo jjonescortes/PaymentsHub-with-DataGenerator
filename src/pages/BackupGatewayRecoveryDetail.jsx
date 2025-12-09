@@ -69,23 +69,13 @@ export default function BackupGatewayRecoveryDetail() {
 
     // Incident Detail Table Data
     const incidentDetails = [
-        {
-            impactedGateway: 'Stripe',
-            incidentType: 'Unavailable',
-            startTime: '2025-01-05 14:23:15',
-            duration: '2h 15m',
-            failoverGateway: 'Adyen',
-            impactedTransactions: 3245,
-            failoverTransactions: 1947,
-            authorizedTransactions: 1947,
-            recoveredVolume: 3894000
-        },
+
         {
             impactedGateway: 'Adyen',
             incidentType: 'Degraded',
             startTime: '2025-01-03 09:45:30',
             duration: '4h 30m',
-            failoverGateway: 'Braintree',
+            failoverGateway: 'Stripe',
             impactedTransactions: 5678,
             failoverTransactions: 3407,
             authorizedTransactions: 3407,
@@ -102,17 +92,7 @@ export default function BackupGatewayRecoveryDetail() {
             authorizedTransactions: 1094,
             recoveredVolume: 2188000
         },
-        {
-            impactedGateway: 'Stripe',
-            incidentType: 'Degraded',
-            startTime: '2024-12-22 11:30:00',
-            duration: '3h 00m',
-            failoverGateway: 'PayPal',
-            impactedTransactions: 1710,
-            failoverTransactions: 1025,
-            authorizedTransactions: 1025,
-            recoveredVolume: 2050000
-        }
+
     ];
 
     const incidentColumns = [

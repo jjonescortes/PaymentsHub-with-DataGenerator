@@ -185,3 +185,101 @@ export function adjustTrendData(data, filters) {
         };
     });
 }
+
+/**
+ * Get a multiplier to simulate filtering effects on static mock data
+ * @param {Object} filters - Active filters
+ * @returns {number} Multiplier (default 1.0)
+ */
+export function getFilterMultiplier(filters) {
+    let multiplier = 1.0;
+
+    // Time Range
+    if (filters?.timeRange) {
+        switch (filters.timeRange) {
+            case '7 days': multiplier *= 0.23; break;
+            case '30 days': multiplier *= 1.0; break;
+            case '90 days': multiplier *= 2.9; break;
+            case '1 year': multiplier *= 11.5; break;
+            default: break;
+        }
+    }
+
+    // Country
+    if (filters?.country && filters.country !== 'All Countries' && filters.country !== 'All') {
+        multiplier *= 0.15; // Assume single country is ~15% of total
+    }
+
+    // Gateway
+    if (filters?.gateway && filters.gateway !== 'Any' && filters.gateway !== 'All') {
+        multiplier *= 0.35; // Assume single gateway is ~35% of total
+    }
+
+    // Payment Type
+    if (filters?.paymentType && filters.paymentType !== 'All Types' && filters.paymentType !== 'All') {
+        multiplier *= 0.45; // Assume single payment type is ~45% of total
+    }
+
+    return multiplier;
+}
+
+/**
+ * Adjust static metrics object based on filters
+ * @param {Object} data - Static mock data object (nested or flat)
+ * @param {Object} filters - Active filters
+ * @returns {Object} Adjusted data
+ */
+export function adjustMetrics(data, filters) {
+    if (!data) return data;
+    const multiplier = getFilterMultiplier(filters);
+
+    if (multiplier === 1.0) return data;
+
+    // Deep clone to avoid mutating mockData
+    const adjusted = JSON.parse(JSON.stringify(data));
+
+    // Helper to traverse and adjust numbers
+    const traverseAndAdjust = (obj) => {
+        for (const key in obj) {
+            if (typeof obj[key] === 'object' && obj[key] !== null) {
+                traverseAndAdjust(obj[key]);
+            } else if (typeof obj[key] === 'number') {
+                // Adjust Volume, Transactions, Value
+                if (key === 'volume' || key === 'value' || key === 'transactions' || key === 'revenueRecovered' || key === 'revenueAtRisk') {
+                    obj[key] = Math.round(obj[key] * multiplier);
+                }
+                // Slight jitter for rates/trends to make it feel "real"
+                if (key === 'authRate' || key === 'trend' || key === 'successRate' || key === 'recoveryRate') {
+                    // Jitter by +/- 5% relative to original value
+                    const jitter = 0.95 + (Math.random() * 0.1);
+                    // Don't multiply rates by the Volume multiplier, just jitter them
+                    obj[key] = Number((obj[key] * jitter).toFixed(1));
+                }
+            }
+        }
+    };
+
+    traverseAndAdjust(adjusted);
+    return adjusted;
+}
+
+/**
+ * Filter payment methods data for Pie Chart
+ * @param {Array} data - Payment methods array
+ * @param {string} filterMethod - Selected payment method filter
+ * @returns {Array} Filtered/Highlighted data
+ */
+export function filterPaymentMethods(data, filterMethod) {
+    if (!data) return [];
+    if (!filterMethod || filterMethod === 'All' || filterMethod === 'All Types') return data;
+
+    // If a specific method is selected, we could:
+    // 1. Show only that slice (100%) -> boring
+    // 2. Highlight that slice -> better
+    // 3. Filter list to show just that one -> explicit
+
+    // Returning just the one item makes the pie chart a single circle, which confirms "filtering".
+    return data.filter(item =>
+        item.method === filterMethod || item.type === filterMethod
+    );
+}

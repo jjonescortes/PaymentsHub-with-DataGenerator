@@ -4,13 +4,19 @@ import { ArrowUpDown, ArrowUp, ArrowDown, TrendingUp, UserCheck, RefreshCw } fro
 import StatCard from '../components/ui/StatCard';
 import Card from '../components/ui/Card';
 import GoogleGeoChart from '../components/charts/GoogleGeoChart';
+import GooglePieChart from '../components/charts/GooglePieChart';
 import FilterBar from '../components/ui/FilterBar';
 import {
     countriesData,
     paymentAuthData,
-    accountUpdaterRecoveryData
+    accountUpdaterRecoveryData,
+    paymentMethodsData
 } from '../data/mockData';
-import { filterByCountry } from '../utils/filterData';
+import {
+    filterByCountry,
+    adjustMetrics,
+    filterPaymentMethods
+} from '../utils/filterData';
 import { formatNumber } from '../utils/formatters';
 import './HomePage.css';
 
@@ -19,47 +25,37 @@ export default function HomePage({ filters }) {
     const [sortBy, setSortBy] = useState('volume');
     const [sortOrder, setSortOrder] = useState('desc');
 
-    const [localFilters, setLocalFilters] = useState({
-        timeRange: '30 days',
-        country: 'All',
-        gateway: 'All',
-        paymentMethod: 'All'
-    });
-
-    const handleFilterChange = (filterName, value) => {
-        setLocalFilters(prev => ({ ...prev, [filterName]: value }));
-    };
-
-    const filterConfig = [
-        {
-            name: 'timeRange',
-            label: 'Date',
-            options: ['7 days', '30 days', '90 days', '1 year']
-        },
-        {
-            name: 'country',
-            label: 'Country',
-            options: ['All', 'United States', 'United Kingdom', 'Germany', 'France']
-        },
-        {
-            name: 'gateway',
-            label: 'Gateway',
-            options: ['All', 'Stripe', 'Adyen', 'Braintree', 'PayPal']
-        },
-        {
-            name: 'paymentMethod',
-            label: 'Payment Method',
-            options: ['All', 'Credit Card', 'Debit Card', 'PayPal', 'Apple Pay']
-        }
-    ];
-
-    // Countries for map - show all countries for visualization
+    // Countries for map - Apply specific country filter
     const filteredCountries = useMemo(() => {
-        return countriesData;
-    }, []);
+        // map 'All' to 'All Countries' format if needed or handle in util
+        const countryFilter = filters?.country === 'All' ? 'All Countries' : filters?.country;
+        return filterByCountry(countriesData, countryFilter);
+    }, [filters?.country]);
+
+    // Adjusted Payment Auth Data based on simulated volume filters
+    const displayedPaymentAuthData = useMemo(() => {
+        return adjustMetrics(paymentAuthData, filters);
+    }, [filters]);
+
+    // Adjusted Account Updater Data
+    const displayedAccountUpdaterData = useMemo(() => {
+        return adjustMetrics(accountUpdaterRecoveryData, filters);
+    }, [filters]);
+
+    // Filtered Payment Methods for Pie Chart
+    const displayedPaymentMethods = useMemo(() => {
+        // First adjust volumes based on time/gateway
+        const adjusted = adjustMetrics(paymentMethodsData, filters);
+        // Then filter by specific Payment Type if selected
+        const typeFilter = filters?.paymentType === 'All Types' ? 'All' : filters?.paymentType;
+        return filterPaymentMethods(adjusted, typeFilter);
+    }, [filters]);
+
 
     // Sorted countries for list
     const sortedCountries = useMemo(() => {
+        if (!filteredCountries) return [];
+
         const sorted = [...filteredCountries].sort((a, b) => {
             let aVal, bVal;
 
@@ -110,17 +106,22 @@ export default function HomePage({ filters }) {
     };
 
     const formatNumberShort = (num) => {
+        if (!num) return '0';
+        if (num >= 1000000000) return (num / 1000000000).toFixed(1) + 'B';
         if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
         if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
         return num.toString();
     };
 
     // Calculate Account Updater lift percentage
-    const accountUpdaterLift = (
-        (accountUpdaterRecoveryData.revenueRecovered /
-            (accountUpdaterRecoveryData.revenueRecovered +
-                (accountUpdaterRecoveryData.revenueAtRisk - accountUpdaterRecoveryData.revenueRecovered))) * 100
-    ).toFixed(1);
+    const accountUpdaterLift = useMemo(() => {
+        if (!displayedAccountUpdaterData || !displayedAccountUpdaterData.revenueRecovered) return '0.0';
+        return (
+            (displayedAccountUpdaterData.revenueRecovered /
+                (displayedAccountUpdaterData.revenueRecovered +
+                    (displayedAccountUpdaterData.revenueAtRisk - displayedAccountUpdaterData.revenueRecovered))) * 100
+        ).toFixed(1);
+    }, [displayedAccountUpdaterData]);
 
     return (
         <div className="home-page">
@@ -129,6 +130,7 @@ export default function HomePage({ filters }) {
                 <h2 className="section-title">Payment Authorizations</h2>
                 <p className="section-subtitle">Track where payments are coming from and how they are performing</p>
 
+                {/* Row 1: Map + Payment Methods Pie */}
                 <div className="payments-grid">
                     {/* Left: Map Module */}
                     <Card className="map-card">
@@ -158,50 +160,86 @@ export default function HomePage({ filters }) {
                                 </button>
                             </div>
                             <div className="country-list-body">
-                                {sortedCountries.slice(0, 10).map((country) => (
-                                    <div
-                                        key={country.name}
-                                        className="country-list-row"
-                                        onClick={() => handleCountryClick(country.name)}
-                                    >
-                                        <span className="country-list-name">{country.name}</span>
-                                        <span className="country-list-stat">${formatNumberShort(country.volume)}</span>
-                                        <span className="country-list-stat">{formatNumberShort(country.transactions)}</span>
+                                {sortedCountries.length > 0 ? (
+                                    sortedCountries.slice(0, 5).map((country) => (
+                                        <div
+                                            key={country.name}
+                                            className="country-list-row"
+                                            onClick={() => handleCountryClick(country.name)}
+                                        >
+                                            <span className="country-list-name">{country.name}</span>
+                                            <span className="country-list-stat">${formatNumberShort(country.volume)}</span>
+                                            <span className="country-list-stat">{formatNumberShort(country.transactions)}</span>
+                                        </div>
+                                    ))
+                                ) : (
+                                    <div className="country-list-empty">No countries match the filter</div>
+                                )}
+                            </div>
+                        </div>
+                    </Card>
+
+                    {/* Right: Payment Methods Pie Chart */}
+                    <Card className="map-card">
+                        <div className="card-header" style={{ marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <h3 className="map-title" style={{ margin: 0 }}>Payment Method Distribution</h3>
+                            <a href="/payment-methods" style={{ color: '#6C43E0', textDecoration: 'none', fontSize: '14px', fontWeight: 500 }}>View Details</a>
+                        </div>
+                        <GooglePieChart
+                            data={displayedPaymentMethods}
+                            dataKey="percentage"
+                            nameKey="method"
+                            height={400}
+                            innerRadius={0.6}
+                        />
+                        {/* Method List Table */}
+                        <div className="country-list-container" style={{ marginTop: '20px' }}>
+                            <div className="country-list-header">
+                                <div className="country-list-sort" style={{ flex: 2 }}>Method</div>
+                                <div className="country-list-sort" style={{ flex: 1, textAlign: 'right' }}>Share</div>
+                                <div className="country-list-sort" style={{ flex: 1, textAlign: 'right' }}>Volume</div>
+                            </div>
+                            <div className="country-list-body" style={{ maxHeight: '150px' }}>
+                                {displayedPaymentMethods.map((method) => (
+                                    <div key={method.method} className="country-list-row" onClick={() => navigate('/payment-methods')}>
+                                        <span className="country-list-name" style={{ flex: 2 }}>{method.method}</span>
+                                        <span className="country-list-stat" style={{ flex: 1 }}>{method.percentage.toFixed(1)}%</span>
+                                        <span className="country-list-stat" style={{ flex: 1 }}>${formatNumberShort(method.volume)}</span>
                                     </div>
                                 ))}
                             </div>
                         </div>
                     </Card>
+                </div>
 
-                    {/* Right: Three Auth Rate Modules */}
-                    <div className="auth-modules">
-                        <StatCard
-                            icon={TrendingUp}
-                            label="Overall Payment Authorization"
-                            value={`${paymentAuthData.overall.authRate.toFixed(1)}%`}
-                            trend={paymentAuthData.overall.trend}
-                            subMetric={`$${formatNumber(paymentAuthData.overall.volume)} authorized`}
-                            link="/payment-authorizations?type=all"
-                        />
+                {/* Row 2: Three Auth Rate Modules */}
+                <div className="stats-grid" style={{ marginTop: '24px', gridTemplateColumns: 'repeat(3, 1fr)' }}>
+                    <StatCard
+                        icon={TrendingUp}
+                        label="Overall Payment Authorization"
+                        value={`${displayedPaymentAuthData.overall.authRate.toFixed(1)}%`}
+                        trend={displayedPaymentAuthData.overall.trend}
+                        subMetric={`$${formatNumber(displayedPaymentAuthData.overall.volume)} authorized`}
+                        link="/payment-authorizations?type=all"
+                    />
 
-                        <StatCard
-                            icon={UserCheck}
-                            label="Sign Up Payment Authorization"
-                            value={`${paymentAuthData.signUp.authRate.toFixed(1)}%`}
-                            trend={paymentAuthData.signUp.trend}
-                            subMetric={`$${formatNumber(paymentAuthData.signUp.volume)} authorized`}
-                            link="/payment-authorizations?type=signup"
-                        />
+                    <StatCard
+                        icon={UserCheck}
+                        label="Sign Up Payment Authorization"
+                        value={`${displayedPaymentAuthData.signUp.authRate.toFixed(1)}%`}
+                        trend={displayedPaymentAuthData.signUp.trend}
+                        subMetric={`$${formatNumber(displayedPaymentAuthData.signUp.volume)} authorized`}
+                        link="/payment-authorizations?type=signup"
+                    />
 
-                        <StatCard
-                            icon={RefreshCw}
-                            label="Recurring Payment Authorization"
-                            value={`${paymentAuthData.recurring.authRate.toFixed(1)}%`}
-                            trend={paymentAuthData.recurring.trend}
-                            subMetric={`$${formatNumber(paymentAuthData.recurring.volume)} authorized`}
-                            link="/payment-authorizations?type=recurring"
-                        />
-                    </div>
+                    <StatCard
+                        icon={RefreshCw}
+                        label="Recurring Payment Authorization"
+                        value={`${displayedPaymentAuthData.recurring.authRate.toFixed(1)}%`}
+                        trend={displayedPaymentAuthData.recurring.trend}
+                        subMetric={`$${formatNumber(displayedPaymentAuthData.recurring.volume)} authorized`}
+                        link="/payment-authorizations?type=recurring"
+                    />
                 </div>
             </div>
 
@@ -212,34 +250,34 @@ export default function HomePage({ filters }) {
 
                 <div className="stats-grid stats-grid-4">
                     <StatCard
-                        label="Updated Cards"
-                        value={`${accountUpdaterLift}%`}
+                        label="Account Updater"
+                        value={`$${formatNumber(displayedAccountUpdaterData.revenueRecovered)}`}
                         trend={8.2}
-                        subMetric={`$${formatNumber(accountUpdaterRecoveryData.revenueRecovered)} recovered`}
+                        subMetric={`${accountUpdaterLift}% lift in recovery`}
                         link="/account-updater-recovery"
                     />
 
                     <StatCard
-                        label="Fail-over Gateway Recovery"
-                        value="60.0%"
+                        label="Fail-over Gateway"
+                        value="$3.1M"
                         trend={6.8}
-                        subMetric="$3.14M recovered"
+                        subMetric="60.0% recovered"
                         link="/backup-gateway-recovery"
                     />
 
                     <StatCard
-                        label="Payment Retry Recovery"
-                        value="62.0%"
+                        label="Payment Retry"
+                        value="$4.8M"
                         trend={8.5}
-                        subMetric="$4.85M recovered"
+                        subMetric="62.0% recovered"
                         link="/payment-retry-recovery"
                     />
 
                     <StatCard
-                        label="Dunning Recovery"
-                        value="34.25%"
+                        label="Dunning"
+                        value="$1.2M"
                         trend={-11}
-                        subMetric="40,829 recovered / 119,210 in dunning"
+                        subMetric="34.25% recovered"
                         link="/dunning-recovery"
                     />
                 </div>

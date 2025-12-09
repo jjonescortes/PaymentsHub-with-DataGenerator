@@ -68,14 +68,14 @@ export default function AccountUpdaterRecoveryDetail() {
                 <span>Back to Dashboard</span>
             </button>
             <PageHeader
-                title="Updated Cards"
+                title="Account Updater"
                 description="Track revenue recovered through automated card updates. Monitor how the Account Updater service prevents payment failures by keeping payment methods current."
             />
 
             {/* Row 1: Account Updater Recovery Count + Trend */}
             <div className="stats-grid">
                 <StatCard
-                    label="Updated Cards"
+                    label="Account Updater"
                     value={formatNumber(accountUpdaterRecoveryData.successfulUpdates)}
                     trend={12.1}
                     subMetric="cards successfully updated"

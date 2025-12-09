@@ -9,6 +9,7 @@ import GatewayFailover from './pages/GatewayFailover';
 import PasswordProtect from './components/PasswordProtect';
 import { LayoutProvider } from './context/LayoutContext';
 import PaymentAuthorizationsDetail from './pages/PaymentAuthorizationsDetail';
+import PaymentMethodsDetail from './pages/PaymentMethodsDetail';
 import AccountUpdaterRecoveryDetail from './pages/AccountUpdaterRecoveryDetail';
 import BackupGatewayRecoveryDetail from './pages/BackupGatewayRecoveryDetail';
 import PaymentRetryRecoveryDetail from './pages/PaymentRetryRecoveryDetail';
@@ -60,6 +61,7 @@ function App() {
 
               {/* New Detail Pages */}
               <Route path="/payment-authorizations" element={<PaymentAuthorizationsDetail />} />
+              <Route path="/payment-methods" element={<PaymentMethodsDetail />} />
               <Route path="/account-updater-recovery" element={<AccountUpdaterRecoveryDetail />} />
               <Route path="/backup-gateway-recovery" element={<BackupGatewayRecoveryDetail />} />
               <Route path="/payment-retry-recovery" element={<PaymentRetryRecoveryDetail />} />

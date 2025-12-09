@@ -1,5 +1,5 @@
 .stat-card {
-    padding: var(--spacing-md);
+    padding: var(--spacing-xl);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -23,14 +23,14 @@
 
 .stat-card-label {
     font-size: 16px;
-    font-weight: 700;
+    font-weight: 600;
     color: var(--color-text-dark);
     line-height: 1.2;
 }
 
 .stat-card-value {
     font-size: 28px;
-    font-weight: 400;
+    font-weight: 1000;
     color: var(--color-text-dark);
     line-height: 1.2;
     margin: var(--spacing-xs) 0;
