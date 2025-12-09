@@ -71,8 +71,8 @@ export default function GooglePieChart({
     };
 
     return (
-        <div className="chart-container">
-            <div ref={chartRef} style={{ width: '100%', height: `${height}px` }} />
+        <div className="chart-container" style={{ flex: 1, position: 'relative', width: '100%', minHeight: '300px' }}>
+            <div ref={chartRef} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }} />
         </div>
     );
 }

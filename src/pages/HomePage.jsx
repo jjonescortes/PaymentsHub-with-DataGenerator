@@ -181,19 +181,17 @@ export default function HomePage({ filters }) {
 
                     {/* Right: Payment Methods Pie Chart */}
                     <Card className="map-card">
-                        <div className="card-header" style={{ marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                            <h3 className="map-title" style={{ margin: 0 }}>Payment Method Distribution</h3>
-                            <a href="/payment-methods" style={{ color: '#6C43E0', textDecoration: 'none', fontSize: '14px', fontWeight: 500 }}>View Details</a>
-                        </div>
+                        <h3 className="map-title">Payment Method Distribution</h3>
+
                         <GooglePieChart
                             data={displayedPaymentMethods}
                             dataKey="percentage"
                             nameKey="method"
-                            height={400}
+                            height={500}
                             innerRadius={0.6}
                         />
                         {/* Method List Table */}
-                        <div className="country-list-container" style={{ marginTop: '20px' }}>
+                        <div className="country-list-container">
                             <div className="country-list-header">
                                 <div className="country-list-sort" style={{ flex: 2 }}>Method</div>
                                 <div className="country-list-sort" style={{ flex: 1, textAlign: 'right' }}>Share</div>
