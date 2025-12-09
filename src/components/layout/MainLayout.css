@@ -1,26 +1,26 @@
 .main-layout {
     min-height: 100vh;
     display: flex;
-    flex-direction: column;
 }
 
 .main-content {
     flex: 1;
-    padding: var(--spacing-xl) 0;
+    padding: 24px;
 }
 
 .main-container {
-    max-width: 1440px;
+    max-width: 1400px;
     margin: 0 auto;
-    padding: 0 var(--spacing-lg);
 }
 
-@media (max-width: 768px) {
-    .main-content {
-        padding: var(--spacing-lg) 0;
+/* Responsive Styles */
+@media (max-width: 1024px) {
+    .mobile-header {
+        display: flex !important;
     }
 
-    .main-container {
-        padding: 0 var(--spacing-md);
+    /* When sidebar is open on mobile, show the overlay */
+    .sidebar-overlay {
+        display: block !important;
     }
 }

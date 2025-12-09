@@ -1,0 +1,236 @@
+@font-face {
+    font-family: 'FTPolarTrim';
+    src: url('/fonts/FTPolarTrim-Regular.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: block;
+}
+
+@font-face {
+    font-family: 'FTPolarTrim';
+    src: url('/fonts/FTPolarTrim-RegularItalic.woff2') format('woff2');
+    font-weight: 400;
+    font-style: italic;
+    font-display: block;
+}
+
+@font-face {
+    font-family: 'FTPolarTrim';
+    src: url('/fonts/FTPolarTrim-Semibold.woff2') format('woff2');
+    font-weight: 600;
+    font-style: normal;
+    font-display: block;
+}
+
+@font-face {
+    font-family: 'FTPolarTrim';
+    src: url('/fonts/FTPolarTrim-SemiboldItalic.woff2') format('woff2');
+    font-weight: 600;
+    font-style: italic;
+    font-display: block;
+}
+
+.sidebar-nav {
+    background-color: #0d0d0b;
+    width: 220px;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    flex-shrink: 0;
+    border-right: 1px solid #333;
+    z-index: 50;
+    color: white;
+    font-family: 'FTPolarTrim', 'Roboto', sans-serif !important;
+    transition: transform 0.3s ease-in-out;
+}
+
+.sidebar-nav * {
+    font-family: 'FTPolarTrim', 'Roboto', sans-serif !important;
+}
+
+/* Responsive adjustments */
+@media (max-width: 1024px) {
+    .sidebar-nav {
+        position: fixed;
+        left: 0;
+        top: 0;
+        transform: translateX(-100%);
+    }
+
+    .sidebar-nav.open {
+        transform: translateX(0);
+    }
+}
+
+.sidebar-content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding-top: 24px;
+    width: 100%;
+}
+
+/* Site Selector */
+.site-selector-container {
+    padding: 0 15px;
+    width: 100%;
+    margin-bottom: 24px;
+}
+
+.site-selector-button {
+    width: 100%;
+    background-color: #0d0d0b;
+    border: 1px solid #55534d;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    padding: 0 8px 0 0;
+    cursor: pointer;
+    transition: border-color 0.2s;
+    height: 32px;
+    /* Fixed height for consistency */
+}
+
+.site-selector-button:hover {
+    border-color: #6d6961;
+}
+
+.site-selector-text-container {
+    flex: 1;
+    padding: 6px 12px;
+}
+
+.site-selector-text {
+    font-size: 13px;
+    color: white;
+    white-space: nowrap;
+    text-align: left;
+}
+
+.site-selector-icon {
+    width: 16px;
+    height: 16px;
+    color: #ccc9b8;
+}
+
+/* Navigation Sections */
+.nav-sections {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 8px 0 0 0;
+    gap: 0px;
+}
+
+.nav-section {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.nav-item-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 45px;
+    width: 100%;
+    padding: 0 12px;
+    transition: background-color 0.2s;
+    border-radius: 4px;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: white;
+    text-align: left;
+}
+
+.nav-item-button:hover,
+.nav-item-button.hovered {
+    background-color: #0f0f0d;
+}
+
+.nav-item-button.active {
+    background-color: #1a1a17;
+}
+
+.nav-icon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    color: white;
+}
+
+.nav-label {
+    font-size: 13px;
+    line-height: 20px;
+    color: white;
+    white-space: nowrap;
+}
+
+/* Expanded Submenu */
+.submenu-container {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 8px 0;
+    gap: 0;
+    background-color: #0d0d0b;
+}
+
+.submenu-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 28px;
+    width: 100%;
+    padding: 0 16px;
+    transition: background-color 0.2s;
+    border-radius: 4px;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: white;
+}
+
+.submenu-item:hover,
+.submenu-item.hovered {
+    background-color: #0f0f0d;
+}
+
+.submenu-item.active {
+    background-color: #FFD706;
+    /* Yellow highlight */
+    color: black;
+    font-weight: 500;
+}
+
+.submenu-label {
+    font-size: 12px;
+    line-height: 19px;
+    color: white;
+    white-space: nowrap;
+}
+
+.submenu-item.active .submenu-label {
+    color: black;
+    font-weight: 600;
+}
+
+/* Logo at bottom/absolute usually, but placing top for Layout */
+.sidebar-logo {
+    position: absolute;
+    top: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 130px;
+    height: 28px;
+    /* Adjust top or visibility as per design.
+       Note: The provided design had absolute positioning. 
+       I will adapt it to be cleaner, maybe at the very top before content.
+    */
+    display: none;
+    /* Hiding for now to use Logo component if needed, or implement SVGs */
+}
