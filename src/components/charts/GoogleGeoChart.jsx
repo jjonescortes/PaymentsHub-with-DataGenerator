@@ -18,7 +18,7 @@ export default function GoogleGeoChart({
             // Load the geochart package
             window.google.charts.load('current', {
                 packages: ['geochart'],
-                mapsApiKey: 'AIzaSyD-9tSrke72PouQMnMX-a7eZSW0jkFMBWY'
+                mapsApiKey: import.meta.env.VITE_GOOGLE_MAPS_API_KEY
             });
 
             window.google.charts.setOnLoadCallback(() => {
